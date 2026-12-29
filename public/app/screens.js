@@ -204,7 +204,7 @@ function podium(item, unit) {
   const pan = 1.3, panSecs = .7 + extra * .14;
   const drop = i => i < seen ? .5 + i * .16 : passes(pan, panSecs, (i - seen + 1) / extra) - .35;
   const attempt = passes(pan, panSecs, (extra - 1) / extra) - .3, fall = pan + panSecs + 1.3;
-  const top = (+value + (item.byReps ? 2 : 5)).toFixed((value.split('.')[1] ?? '').length);
+  const top = (+value + 5).toFixed((value.split('.')[1] ?? '').length);
   const step = (week, i) => {
     if (week === null) return `<div class="step skip" data-at="${drop(i)}">…</div>`;
     const [load] = loadIn(item, week, unit).split(' ');
@@ -217,9 +217,9 @@ function podium(item, unit) {
     <p class="punch rise" style="${at(fall + 1.6)}" ${t(punch)}></p>`);
 }
 
-const loadOf = (item, unit) => item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
+const loadOf = (item, unit) => formatWeight(item.weight, unit);
 // `loads` comes only when some weeks were different.
-const loadIn = (item, week, unit) => loadOf(item.loads ? { ...item, [item.byReps ? 'reps' : 'weight']: item.loads[week - 1] } : item, unit);
+const loadIn = (item, week, unit) => formatWeight(item.loads?.[week - 1] ?? item.weight, unit);
 
 // Where each clue hangs, by how many there are: rows of 3 and 2, 36 units apart.
 const SPOTS = {

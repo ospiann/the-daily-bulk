@@ -52,17 +52,17 @@ function tonnesText(tonnes) {
 // Per id: one entry per variant, each tone returning [headline, punch].
 const NEWS = {
   'same-weight-5': [{
-    light: ({ weeks, byReps, exercise, loads }) => [
-      loads ? `${Words(weeks)} weeks later, local lifter is back at the same ${byReps ? 'reps' : 'weight'}`
-        : `Local lifter repeats same ${byReps ? 'reps' : 'weight'} for ${ordinalWord(weeks)} straight week`,
+    light: ({ weeks, exercise, loads }) => [
+      loads ? `${Words(weeks)} weeks later, local lifter is back at the same weight`
+        : `Local lifter repeats same weight for ${ordinalWord(weeks)} straight week`,
       `Sources close to the ${gearNoun(exercise.equipment)} describe the mood as "familiar."`],
-    hevy: ({ weeks, byReps }) => [
-      `The ${byReps ? 'rep count' : 'weight'} has filed for permanent residency`,
+    hevy: ({ weeks }) => [
+      'The weight has filed for permanent residency',
       `${Words(weeks)} weeks. I went to journalism school for this.`]
   }],
   'same-weight-8': [{
-    light: ({ weeks, byReps }) => [
-      `Same ${byReps ? 'reps' : 'weight'}, week ${weeks}. Reporters have stopped asking`,
+    light: ({ weeks }) => [
+      `Same weight, week ${weeks}. Reporters have stopped asking`,
       'The press conference was replaced by a recording of the last one.'],
     hevy: ({ exercise }) => {
       const gear = gearNoun(exercise.equipment);

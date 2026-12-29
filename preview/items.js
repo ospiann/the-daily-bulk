@@ -4,7 +4,7 @@ const LONG = { id: 'long', title: 'Single Arm Triceps Pushdown (Cable)', equipme
 const SHORT = { id: 'short', title: 'Bench Press (Barbell)', equipment: 'barbell' };
 const OTHER = { id: 'other', title: 'Lat Pulldown (Cable)', equipment: 'machine' };
 
-const sameWeight = (weeks, exercise) => ({ exercise, weeks, byReps: false, weight: 37.5, reps: 9 });
+const sameWeight = (weeks, exercise) => ({ exercise, weeks, weight: 37.5 });
 
 const NEWS = {
   'same-weight-5': e => sameWeight(5, e),

@@ -11,8 +11,8 @@ const pallof = ex('Pallof Press', 'cable');
 
 // Invented data for every news id.
 const ITEMS = {
-  'same-weight-5': { exercise: pallof, weeks: 6, byReps: false, weight: 20, reps: 7 },
-  'same-weight-8': { exercise: pallof, weeks: 11, byReps: false, weight: 20, reps: 7 },
+  'same-weight-5': { exercise: pallof, weeks: 6, weight: 20 },
+  'same-weight-8': { exercise: pallof, weeks: 11, weight: 20 },
   'legs-missing': { weeks: 4 },
   'long-workout': { sets: 7, minutes: 102 },
   'longest-workout': { minutes: 133 },
@@ -199,18 +199,9 @@ test('exact text of variants 2 and 3', () => {
   for (const [id, variant, tone, text] of expected) assert.equal(render(id, tone, { variant }), text);
 });
 
-test('by-reps same-weight texts', () => {
-  const byReps = { byReps: true };
-  assert.match(render('same-weight-5', 'light', byReps), /^Local lifter repeats same reps for sixth straight week \| Sources close to the cable/);
-  assert.match(render('same-weight-5', 'hevy', byReps), /^The rep count has filed for permanent residency \| Six weeks\./);
-  assert.match(render('same-weight-8', 'light', byReps), /^Same reps, week 11\. Reporters have stopped asking \|/);
-  assert.equal(render('same-weight-8', 'hevy', byReps), EXACT['same-weight-8'][1]);
-});
-
 test('same-weight-5 does not say straight weeks when the weight went away and came back', () => {
   const loads = [20, 20, 25, 25, 20, 20];
   assert.match(render('same-weight-5', 'light', { loads }), /^Six weeks later, local lifter is back at the same weight \|/);
-  assert.match(render('same-weight-5', 'light', { loads, byReps: true }), /^Six weeks later, local lifter is back at the same reps \|/);
 });
 
 test('equipment nouns', () => {

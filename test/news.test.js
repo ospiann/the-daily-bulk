@@ -129,7 +129,7 @@ const sameWeek = (weeks, weight = 60, id = 'bench') => weekly(range(1 - weeks, 0
 
 test('same-weight-5: five weeks at one top weight', () => {
   assert.deepEqual(one('same-weight-5', sameWeek(5)),
-    { id: 'same-weight-5', exercise: ref('bench'), weeks: 5, byReps: false, weight: 60, reps: 8 });
+    { id: 'same-weight-5', exercise: ref('bench'), weeks: 5, weight: 60 });
   assert.equal(one('same-weight-5', sameWeek(7)).weeks, 7);
 });
 
@@ -149,7 +149,7 @@ test('same-weight-8: eight weeks or more, replacing the 5 version', () => {
 test('same-weight: up to 2 more reps at that weight in the last 28 days, not 3', () => {
   const history = sameWeek(5);
   const more = reps => [...history, workout(day(-3, 2), [lift('bench', sets(1, 60, reps))])];
-  assert.equal(one('same-weight-5', more(10)).reps, 10);
+  one('same-weight-5', more(10));
   none('same-weight-5', more(11));
   // It counts from the week in which the reps stopped growing.
   assert.equal(one('same-weight-5', [...weekly([-7, -6, -5], solo('bench', 60, 4)), ...history]).weeks, 5);
@@ -157,14 +157,13 @@ test('same-weight: up to 2 more reps at that weight in the last 28 days, not 3',
   one('same-weight-5', [...history, workout(day(-3, 2), [lift('bench', sets(1, 50, 15))])]);
 });
 
-// Top weight (or reps) of each week, the last one being the edition's.
-const loads = (list, exercise = w => solo('bench', w)()) => list.map((w, i) => workout(day(i + 1 - list.length), exercise(w)));
+// Top weight of each week, the last one being the edition's.
+const loads = list => list.map((w, i) => workout(day(i + 1 - list.length), solo('bench', w)()));
 
 test('same-weight: it may go away and come back', () => {
   assert.deepEqual(one('same-weight-5', loads([60, 62.5, 65, 60, 60])),
-    { id: 'same-weight-5', exercise: ref('bench'), weeks: 5, byReps: false, weight: 60, reps: 8, loads: [60, 62.5, 65, 60, 60] });
+    { id: 'same-weight-5', exercise: ref('bench'), weeks: 5, weight: 60, loads: [60, 62.5, 65, 60, 60] });
   assert.equal(one('same-weight-8', loads([60, 60, 60, 62.5, 60, 55, 60, 60])).weeks, 8);
-  assert.deepEqual(one('same-weight-5', loads([8, 10, 8, 8, 8], reps => [lift('situp', sets(1, null, reps))])).loads, [8, 10, 8, 8, 8]);
 });
 
 test('same-weight: not when it came back only this week, was away for longer or never was there before', () => {
@@ -182,13 +181,10 @@ test('same-weight: warm-up sets are not the top weight', () => {
   assert.equal(one('same-weight-5', history).weight, 60);
 });
 
-test('same-weight: by reps, lifts without weight and resistance bands', () => {
-  assert.deepEqual(one('same-weight-5', sameWeek(5, null, 'situp')),
-    { id: 'same-weight-5', exercise: ref('situp'), weeks: 5, byReps: true, weight: 0, reps: 8 });
-  assert.equal(one('same-weight-8', sameWeek(8, 15, 'pullapart')).weight, 15);
-  none('same-weight-5', weekly(range(-4, 0), w => [lift('situp', sets(1, null, w ? 8 : 9))]));
-  none('same-weight-5', weekly(range(-4, 0), w => [lift('pullapart', sets(1, w ? 15 : 20, 8))]));
-  none('same-weight-5', sameWeek(5, null, 'situp').map(w => workout(w.start_time.slice(0, 10), [lift('situp', sets(1, null, 0))])));
+test('same-weight: lifts without weight and resistance bands never count', () => {
+  for (const history of [sameWeek(8, null, 'situp'), sameWeek(8, 15, 'pullapart')]) {
+    assert.deepEqual(news(history).filter(n => n.id.startsWith('same-weight')), []);
+  }
 });
 
 test('same-weight: longest streak first, then most sessions, then id', () => {

@@ -10,10 +10,8 @@ function news(id, variant = 1) {
   const item = newsItem(id, variant, query.get('name') === 'long');
   if (id.startsWith('same-weight')) {
     if (query.get('weeks')) item.weeks = Number(query.get('weeks'));
-    item.byReps = query.has('byReps');
     if (query.has('away')) {
-      const [load, more] = item.byReps ? [item.reps, item.reps + 2] : [item.weight, item.weight + 2.5];
-      item.loads = Array.from({ length: item.weeks }, (_, i) => i && [2, 3].includes((item.weeks - 1 - i) % 6) ? more : load);
+      item.loads = Array.from({ length: item.weeks }, (_, i) => i && [2, 3].includes((item.weeks - 1 - i) % 6) ? item.weight + 2.5 : item.weight);
     }
   }
   return item;

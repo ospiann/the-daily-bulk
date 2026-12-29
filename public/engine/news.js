@@ -33,32 +33,30 @@ function beatsPreviousWeeks({ workouts, monday }, value) {
 function sameWeightNews({ lifts, monday, end }) {
   const found = [];
   for (const lift of lifts.values()) {
-    if (lift.assisted) continue;
+    if (lift.assisted || lift.byReps) continue;
     const weeks = new Map();
     for (const session of lift.sessions) {
       if (!weeks.has(session.week)) weeks.set(session.week, []);
       weeks.get(session.week).push(session);
     }
     if (!weeks.has(monday)) continue;
-    const best = (week, field) => Math.max(...week.map(s => s[field]));
-    const load = week => best(week, lift.byReps ? 'reps' : 'weight');
-    const weight = best(weeks.get(monday), 'weight'), now = load(weeks.get(monday));
-    if (!now) continue;
+    const load = week => Math.max(...week.map(s => s.weight));
+    const weight = load(weeks.get(monday));
+    if (!weight) continue;
     const atWeight = list => list.filter(s => sameWeight(s.weight, weight));
-    const reps = lift.byReps ? now : Math.max(...atWeight(lastDays(lift.sessions, end, 28)).map(s => s.repsAtWeight));
+    const reps = Math.max(...atWeight(lastDays(lift.sessions, end, 28)).map(s => s.repsAtWeight));
 
-    // The longest run that starts and ends at this load. It may leave for some weeks, if it stays there
+    // The longest run that starts and ends at this weight. It may leave for some weeks, if it stays there
     // at least half of them and the last two, and gains no more than EXTRA_REPS.
     const run = [];
     let stayed = 0, streak = 0;
     for (let day = monday; weeks.has(day); day -= 7) {
-      const week = weeks.get(day), stays = sameWeight(load(week), now);
+      const week = weeks.get(day), stays = sameWeight(load(week), weight);
       if (!stays && run.length < 2) break;
-      if (lift.byReps && !sameWeight(best(week, 'weight'), weight)) break; // another band
       run.unshift(load(week));
       if (!stays) continue;
       stayed++;
-      if (stayed * 2 >= run.length && (lift.byReps || reps <= atWeight(week)[0].repsAtWeight + EXTRA_REPS)) streak = run.length;
+      if (stayed * 2 >= run.length && reps <= atWeight(week)[0].repsAtWeight + EXTRA_REPS) streak = run.length;
     }
     if (streak < 5) continue;
     const loads = run.slice(-streak);
@@ -66,8 +64,8 @@ function sameWeightNews({ lifts, monday, end }) {
       sessions: lift.sessions.length,
       item: {
         id: streak >= 8 ? 'same-weight-8' : 'same-weight-5',
-        exercise: ref(lift), weeks: streak, byReps: lift.byReps, weight, reps,
-        ...(loads.some(l => !sameWeight(l, now)) && { loads }) // week by week, only when it went away and came back
+        exercise: ref(lift), weeks: streak, weight,
+        ...(loads.some(l => !sameWeight(l, weight)) && { loads }) // week by week, only when it went away and came back
       }
     });
   }

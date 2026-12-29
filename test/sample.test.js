@@ -25,7 +25,7 @@ function check(now) {
   assert.deepEqual(edition.news.map(n => n.id), ['milestone-workout', 'same-weight-5'], where);
   const [milestone, stall] = edition.news;
   assert.equal(milestone.number, 50, where);
-  assert.deepEqual([stall.weeks, stall.weight, stall.byReps, stall.exercise.title], [5, 60, false, 'Bench Press (Barbell)'], where);
+  assert.deepEqual([stall.weeks, stall.weight, stall.exercise.title], [5, 60, 'Bench Press (Barbell)'], where);
 
   assert.equal(edition.exFiles.length, 1, where);
   const [ex] = edition.exFiles;
