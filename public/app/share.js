@@ -42,12 +42,13 @@ function drawings(root, found = new Map()) {
 // XML refuses these characters, and exercise names are written by the user.
 const clean = xml => xml.replace(/[\0-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF\p{Cs}]/gu, '');
 
-export async function picture(scene, tone, name) {
+export async function picture(scene, tone, name, credit) {
   const css = await loadStyles();
   const shot = document.createElement('div');
   shot.className = 'shot';
-  shot.innerHTML = '<p class="folio"><b>The Daily Bulk</b><span></span></p>';
+  shot.innerHTML = '<p class="folio"><b>The Daily Bulk</b><span></span><small></small></p>';
   shot.querySelector('span').textContent = location.host;
+  shot.querySelector('small').textContent = credit;
   shot.firstChild.classList.add(tone);
   shot.firstChild.style.cssText = `background:${scene.fg};color:${scene.bg}`;
   const screen = build(scene, tone, true);

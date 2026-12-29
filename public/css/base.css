@@ -54,9 +54,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    It has to be zoom: around HTML, WebKit ignores a viewBox and does not scale the shadows of a transform */
 .darkroom{position:fixed;left:-999px;top:0}
 .shot{zoom:3;--u:3.2px;position:relative;width:360px;height:640px;overflow:hidden;font-family:var(--ui)}
-.shot .screen{bottom:54px;padding:calc(7*var(--u)) calc(6*var(--u))}
-.folio{position:absolute;inset:auto 0 0;height:54px;display:grid;place-content:center;justify-items:center;font-weight:650;font-size:12px;line-height:1.2}
-.folio b{font-size:21px;line-height:1.1}
+.shot .screen{bottom:62px;padding:calc(7*var(--u)) calc(6*var(--u))}
+.folio{position:absolute;inset:auto 0 0;height:62px;display:grid;place-content:center;justify-items:center;font-weight:650;font-size:12px;line-height:1.2}
+.folio b{font-size:20px;line-height:1.05}
+.folio small{font-weight:450;font-size:9.5px;opacity:.8}
 .folio.light b{font-family:var(--serif);font-stretch:62%;font-weight:900}
 .folio.hevy b{font-family:var(--slab);font-weight:400;text-transform:uppercase}
 

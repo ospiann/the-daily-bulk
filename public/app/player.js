@@ -148,7 +148,7 @@ async function share(button, list) {
   try {
     if (!tappedAgain) for (const i of list) {
       button.textContent = list.length > 1 ? ui.makingAll(files.length + 1, list.length) : ui.making;
-      files.push(await picture(screens[i], tone, `the-daily-bulk-${files.length + 1}.png`));
+      files.push(await picture(screens[i], tone, `the-daily-bulk-${files.length + 1}.png`, ui.credit));
       if (mine !== job) return; // the reader went to another screen
     }
     const done = await deliver(files, tappedAgain);
