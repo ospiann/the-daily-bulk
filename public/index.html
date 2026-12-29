@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Daily Bulk</title>
+<meta name="description" content="Your real gym workouts, turned into a satirical newspaper.">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/logo.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/scenes.css">
+<script type="module" src="/app/main.js"></script>
+</head>
+<body>
+<main id="stage" aria-label="The Daily Bulk">
+  <div class="top">
+    <div class="bars" aria-hidden="true"></div>
+    <div class="row">
+      <span class="tone"></span>
+      <button id="pause" aria-label="Pause"></button>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Sections"></nav>
+</main>
+
+<!-- One drawing per equipment, all the same size so scenes can swap them -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="barbell" viewBox="0 0 120 60"><path fill="currentColor" d="M2 27h116v6H2z"/><g fill="currentColor"><rect x="15" y="5" width="10" height="50" rx="3"/><rect x="28" y="13" width="7" height="34" rx="2"/><rect x="95" y="5" width="10" height="50" rx="3"/><rect x="85" y="13" width="7" height="34" rx="2"/></g></symbol>
+  <symbol id="dumbbell" viewBox="0 0 120 60"><g fill="currentColor"><path d="M28 24h64v12H28z"/><rect x="14" y="6" width="17" height="48" rx="4"/><rect x="3" y="15" width="12" height="30" rx="3"/><rect x="89" y="6" width="17" height="48" rx="4"/><rect x="105" y="15" width="12" height="30" rx="3"/></g></symbol>
+  <symbol id="kettlebell" viewBox="0 0 120 60"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="7" d="M47 26C40 0 80 0 73 26"/><path fill="currentColor" d="M60 18a20 20 0 0 1 13 35v5H47v-5a20 20 0 0 1 13-35z"/></symbol>
+  <symbol id="plate" viewBox="0 0 120 60"><path fill="currentColor" fill-rule="evenodd" d="M60 2a28 28 0 1 0 0 56a28 28 0 1 0 0-56zM60 9a21 21 0 1 1 0 42a21 21 0 1 1 0-42zM60 12a18 18 0 1 0 0 36a18 18 0 1 0 0-36zM60 25a5 5 0 1 1 0 10a5 5 0 1 1 0-10z"/></symbol>
+  <symbol id="machine" viewBox="0 0 120 60"><g fill="currentColor"><path d="M28 1h64v5H28zM30 1h5v58h-5zM85 1h5v58h-5zM58 5h4v7h-4z"/><rect x="38" y="11" width="44" height="8" rx="1.5"/><rect x="38" y="21" width="44" height="8" rx="1.5"/><rect x="38" y="31" width="44" height="8" rx="1.5"/><rect x="38" y="41" width="44" height="8" rx="1.5"/><rect x="38" y="51" width="44" height="8" rx="1.5"/><path d="M80 33h22v4H80z"/><circle cx="104" cy="35" r="5"/></g></symbol>
+  <symbol id="cable" viewBox="0 0 120 60"><path fill="currentColor" d="M12 1h8v58h-8z"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M20 14h9"/><circle cx="39" cy="14" r="10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5" d="M44 5L88 20"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5" d="M88 20L74 46M88 20L102 46"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="10" d="M73 48h30"/></symbol>
+  <symbol id="resistance_band" viewBox="0 0 120 60"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path stroke-width="6" d="M24 25C24 64 96 64 96 25"/><path stroke-width="4" d="M24 25L12 9M24 25L36 9M96 25L84 9M96 25L108 9"/><path stroke-width="9" d="M12 8h24M84 8h24"/></g></symbol>
+  <symbol id="suspension" viewBox="0 0 120 60"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M60 3v12L34 36M60 15l26 21M34 36L24 52M34 36l10 16M86 36L76 52M86 36l10 16"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="9" d="M24 53h20M76 53h20"/></symbol>
+  <symbol id="none" viewBox="0 0 120 60"><path fill="currentColor" d="M20 45V17q9 5 17 1l6-7q12 17 33 21q24 3 25 13z"/><rect fill="currentColor" x="17" y="48" width="86" height="9" rx="4"/></symbol>
+</svg>
+</body>
+</html>
