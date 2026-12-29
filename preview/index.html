@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galería · The Daily Bulk</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<style>
+  body{margin:0;font:14px/1.4 system-ui,sans-serif;color:#111;background:#f4f4f4}
+  form{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 16px;background:#fff;border-bottom:1px solid #ccc}
+  fieldset{display:flex;gap:10px;border:0;margin:0;padding:0}
+  legend{float:left;font-weight:700;margin-right:8px;padding:0}
+  input[type=number]{width:5em}
+  main{display:flex;align-items:flex-start;gap:16px;padding:16px}
+  nav{flex:1;min-width:0;columns:22em;column-gap:20px}
+  h2{font-size:14px;margin:0 0 6px}
+  nav section{margin-bottom:16px}
+  .row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px;break-inside:avoid}
+  .row span{min-width:10em}
+  button{font:inherit;color:#111;background:#fff;border:1px solid #777;border-radius:4px;padding:2px 8px;cursor:pointer}
+  button[aria-pressed=true]{background:#1a4fb4;border-color:#1a4fb4;color:#fff}
+  aside{position:sticky;top:8px;--s:min(1,tan(atan2(100vh - 120px,844px)))}
+  .phone{width:calc(390px*var(--s));height:calc(844px*var(--s));overflow:hidden;outline:6px solid #222;border-radius:12px;background:#000}
+  iframe{width:390px;height:844px;border:0;transform:scale(var(--s));transform-origin:0 0}
+  aside button{display:block;margin:12px auto 0}
+  @media (max-width:760px){main{flex-direction:column;align-items:stretch}aside{order:-1;position:static;align-self:center}}
+</style>
+<script type="module" src="/preview/gallery.js"></script>
+</head>
+<body>
+<form id="options">
+  <fieldset><legend>Tono</legend><label><input type="radio" name="tone" value="light" checked> Light</label><label><input type="radio" name="tone" value="hevy"> Hevy</label></fieldset>
+  <fieldset><legend>Unidad</legend><label><input type="radio" name="unit" value="kg" checked> kg</label><label><input type="radio" name="unit" value="lb"> lb</label></fieldset>
+  <fieldset><legend>Noticia como</legend><label><input type="radio" name="view" value="scene" checked> escena</label><label><input type="radio" name="view" value="cover"> portada</label></fieldset>
+  <fieldset><legend>Nombre del ejercicio</legend><label><input type="radio" name="name" value="short" checked> corto</label><label><input type="radio" name="name" value="long"> largo</label></fieldset>
+  <fieldset><legend>same-weight</legend><label>semanas <input type="number" name="weeks" min="5" max="60" placeholder="auto"></label><label><input type="checkbox" name="byReps"> byReps</label></fieldset>
+</form>
+<main>
+  <nav id="list" aria-label="Pantallas"></nav>
+  <aside>
+    <div class="phone"><iframe id="frame" title="Vista previa"></iframe></div>
+    <button id="replay" type="button">Repetir</button>
+  </aside>
+</main>
+</body>
+</html>
