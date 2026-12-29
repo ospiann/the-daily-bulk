@@ -104,7 +104,7 @@ const EXACT = {
     "6:05 PM. Every time | I don't need surveillance. I need a hobby."],
   'same-reps': [
     'Lifter stops at 7 reps again | Eight remains a rumor.',
-    'Seven. Seven. Seven | I showed the tape to a mathematician. He left.'],
+    "Scientists believe lifter has never heard of the number 8 | Seven reps. Again. I've sent flashcards."],
   'max-rpe': [
     'Nearly every set rated maximum effort | Analysts request a second number.',
     'You rated almost every set RPE 10 | Your scale has one number.'],

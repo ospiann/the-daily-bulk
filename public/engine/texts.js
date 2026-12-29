@@ -128,7 +128,7 @@ const NEWS = {
   }],
   'same-reps': [{
     light: ({ reps }) => [`Lifter stops at ${count(reps, 'rep')} again`, `${Words(reps + 1)} remains a rumor.`],
-    hevy: ({ reps }) => [`${Words(reps)}. ${Words(reps)}. ${Words(reps)}`, 'I showed the tape to a mathematician. He left.']
+    hevy: ({ reps }) => [`Scientists believe lifter has never heard of the number ${reps + 1}`, `${Words(reps)} ${noun(reps, 'rep')}. Again. I've sent flashcards.`]
   }],
   'max-rpe': [{
     light: () => ['Nearly every set rated maximum effort', 'Analysts request a second number.'],
