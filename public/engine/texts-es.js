@@ -436,6 +436,7 @@ export const UI = {
   legal: 'Complemento independiente para Hevy. Hevy no lo opera, patrocina ni respalda.',
   pick: 'Elige tu edición', light: 'Cobertura deportiva seria de tu semana.', hevy: 'Misma semana. Menos paciencia.',
   open: 'Abrir', hold: 'Mantén presionado', pause: 'Pausar', play: 'Reproducir', nav: 'Secciones',
+  share: 'Compartir', shareAll: 'Compartir todo', making: 'Creando…', makingAll: (a, b) => `Creando ${a} de ${b}…`, shareNow: 'Toca para compartir',
   desk: {
     line: 'Tus entrenos reales, convertidos en un periódico satírico.',
     connect: 'Conectar con Hevy', sample: 'Ver una edición de muestra',

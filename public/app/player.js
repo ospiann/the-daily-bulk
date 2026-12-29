@@ -1,6 +1,8 @@
 import { UI as EN } from '../engine/texts.js';
 import { UI as ES } from '../engine/texts-es.js';
 import { play } from './motion.js';
+import { build, fit } from './page.js';
+import { deliver, loadStyles, picture } from './share.js';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
@@ -8,39 +10,24 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 let makeScreens, lang, setLang, ui;
 let screens = [], at = -1, tone, screen, timer, motion;
-let paused = false, held = false, down = null, listening = false;
+let paused = false, held = false, sharing = false, down = null, listening = false;
 
 // ---- one screen at a time ----
 
 function show(i) {
   at = Math.max(0, Math.min(screens.length - 1, i));
-  const { bg, fg, accent = fg, cls, html, texts, section } = screens[at];
+  const { fg, section } = screens[at];
   motion?.kill();
   screen?.remove();
-  screen = document.createElement('section');
-  screen.className = `screen ${tone} ${cls}` + (calm.matches ? ' still' : '');
-  if (!cls.includes('cork')) screen.style.background = bg;
-  screen.style.color = fg;
-  screen.style.setProperty('--accent', accent);
-  screen.innerHTML = html;
-  for (const el of screen.querySelectorAll('[data-t]')) el.textContent = texts[el.dataset.t];
+  screen = build(screens[at], tone, calm.matches);
   stage.prepend(screen);
   stage.style.setProperty('--fg', fg);
-  fit();
+  fit(screen);
   motion = calm.matches ? null : play(screen);
-  motion?.paused(paused || held);
+  $('#share').hidden = !section;
+  endShare();
   for (const b of document.querySelectorAll('.nav button')) b.setAttribute('aria-current', b.textContent === section);
   run();
-}
-
-// Long texts: shrink the type until everything is inside the frame.
-function fit() {
-  const style = getComputedStyle(screen);
-  const room = screen.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-  const first = screen.firstElementChild, last = screen.lastElementChild;
-  const tooBig = () => last.offsetTop + last.offsetHeight - first.offsetTop > room
-    || [...screen.querySelectorAll('.head')].some(el => el.scrollWidth > el.clientWidth + 1);
-  for (let k = 1; k > .45 && tooBig(); k -= .05) screen.style.setProperty('--k', k);
 }
 
 // The progress bar is the clock: when it fills, the next screen comes in.
@@ -51,7 +38,7 @@ function run() {
   if (!ms || calm.matches) return;
   let done = 0, last = performance.now();
   const tick = t => {
-    if (!paused && !held) done += Math.min(t - last, 100);
+    if (!stopped()) done += Math.min(t - last, 100);
     last = t;
     bars[at].style.setProperty('--p', Math.min(1, done / ms));
     if (done >= ms) return show(at + 1);
@@ -117,6 +104,7 @@ function pick(next) {
     return button;
   }));
   stage.classList.remove('choosing');
+  loadStyles().catch(() => {}); // ready before the first tap; if it fails, the tap tries again
   if (!calm.matches) tear(old);
   show(0);
 }
@@ -135,23 +123,76 @@ function tear(old) {
   });
 }
 
+// ---- sharing ----
+
+let job = 0, ready = null; // `ready`: pictures that wait for a second tap
+
+const labelOf = button => button.id ? ui.share : ui.shareAll;
+
+function endShare() {
+  job++;
+  ready = null;
+  sharing = false;
+  const button = $('#share');
+  button.textContent = ui.share;
+  button.ariaBusy = null;
+  sync();
+}
+
+async function share(button, list) {
+  if (button.ariaBusy) return;
+  const mine = ++job, tappedAgain = !!ready, files = ready ?? [];
+  sharing = true;
+  button.ariaBusy = 'true';
+  sync();
+  try {
+    if (!tappedAgain) for (const i of list) {
+      button.textContent = list.length > 1 ? ui.makingAll(files.length + 1, list.length) : ui.making;
+      files.push(await picture(screens[i], tone, `the-daily-bulk-${files.length + 1}.png`));
+      if (mine !== job) return; // the reader went to another screen
+    }
+    const done = await deliver(files, tappedAgain);
+    if (mine !== job) return;
+    if (done) {
+      button.textContent = labelOf(button);
+      endShare();
+    } else {
+      ready = files;
+      button.textContent = ui.shareNow;
+    }
+  } catch (error) {
+    console.error(error);
+    if (mine === job) button.textContent = ui.desk.retry;
+  } finally {
+    // A new job may already be using the button of the top bar.
+    if (mine === job || !button.id) button.ariaBusy = null;
+  }
+}
+
 // ---- controls ----
 
 const icons = { pause: 'M4 2h4v14H4zM10 2h4v14h-4z', play: 'M4 1l12 8-12 8z' };
+const stopped = () => paused || held || sharing;
 function sync() {
-  stage.classList.toggle('paused', paused || held);
-  motion?.paused(paused || held);
-  $('#pause').innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${paused ? icons.play : icons.pause}"/></svg>`;
-  $('#pause').setAttribute('aria-label', paused ? ui.play : ui.pause);
+  const halted = paused || sharing;
+  stage.classList.toggle('paused', stopped());
+  motion?.paused(stopped());
+  $('#pause').innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${halted ? icons.play : icons.pause}"/></svg>`;
+  $('#pause').setAttribute('aria-label', halted ? ui.play : ui.pause);
 }
 
 const choosing = () => at < 0 && !calm.matches && stage.classList.contains('choosing') && Math.abs(grip) < 1;
 const sideOf = e => ({ light: 1, hevy: -1 })[e.target.closest?.('.pick')?.dataset.pick];
 
 function listen() {
-  $('#pause').onclick = () => { paused = !paused; sync(); };
+  $('#pause').onclick = () => {
+    if (sharing) return endShare();
+    paused = !paused;
+    sync();
+  };
+  $('#share').onclick = () => share($('#share'), [at]);
   stage.addEventListener('click', e => {
-    const b = e.target.closest('[data-pick],[data-go],[data-lang]');
+    const b = e.target.closest('[data-pick],[data-go],[data-lang],[data-share]');
     if (!b) return;
     if (b.dataset.lang) {
       lang = b.dataset.lang;
@@ -159,7 +200,8 @@ function listen() {
       screen.remove();
       choose();
       screen.querySelector(`[data-lang="${lang}"]`).focus();
-    } else if (b.dataset.go) show(+b.dataset.go);
+    } else if ('share' in b.dataset) share(b, screens.flatMap((s, i) => s.section ? [i] : []));
+    else if (b.dataset.go) show(+b.dataset.go);
     // While picking, a mouse or finger has to hold; a click without them comes from a screen reader.
     else if (at >= 0 || calm.matches || !e.detail) pick(b.dataset.pick);
   });
@@ -195,13 +237,15 @@ function listen() {
 // Takes the edition off the stage, so another screen or another edition can come in.
 export function stop() {
   motion?.kill();
+  job++;
+  ready = null;
   cancelAnimationFrame(timer);
   cancelAnimationFrame(gripTimer);
   for (const el of stage.querySelectorAll('.screen:not(.deskpage)')) el.remove();
   stage.classList.remove('choosing', 'paused');
   screen = motion = down = null;
   at = -1;
-  paused = held = false;
+  paused = held = sharing = false;
   side = grip = 0;
 }
 

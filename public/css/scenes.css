@@ -64,6 +64,7 @@
 .board .follow{position:relative;height:100%}
 /* the edition name and the pause button stay readable over the papers */
 .cork~.top .tone,.cork~.top #pause svg{background:var(--cork);border-radius:2px;box-shadow:0 0 0 calc(1.2*var(--u)) var(--cork)}
+.cork~.top #share{background:linear-gradient(var(--cork) 0 0) center/100% 1.7em no-repeat}
 .string .mark{stroke-width:.9;animation-duration:.2s}
 .gap{padding-bottom:calc(4*var(--u));font-size:calc(9*var(--u));line-height:1}
 .cork{background:var(--cork)}

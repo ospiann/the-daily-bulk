@@ -465,6 +465,7 @@ export const UI = {
   legal: 'Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.',
   pick: 'Pick your edition', light: 'Serious sports coverage of your week.', hevy: 'Same week. Angrier journalist.',
   open: 'Open', hold: 'Hold to open', pause: 'Pause', play: 'Play', nav: 'Sections',
+  share: 'Share', shareAll: 'Share all', making: 'Making it…', makingAll: (a, b) => `Making ${a} of ${b}…`, shareNow: 'Tap to share',
   desk: {
     line: 'Your real gym workouts, turned into a satirical newspaper.',
     connect: 'Connect with Hevy', sample: 'Read a sample edition',
