@@ -18,7 +18,7 @@ const groups = {
     ['vuelta', `ex:${who}:90:back`],
     ['primo', `ex:${who}:45:cousin`]
   ]]),
-  'Rep Report': [['', [['con corrección', 'report:1'], ['sin corrección', 'report:0']]]],
+  'Rep Report': [['', [['Employee of the Week', 'report:employee'], ['Most Wanted', 'report:wanted']]], ['resumen', [['con corrección', 'report:1'], ['sin corrección', 'report:0']]]],
   'Opening and closing': [['', [['apertura', 'opening'], ['cierre', 'ending']]]]
 };
 

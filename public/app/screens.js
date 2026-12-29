@@ -1,5 +1,5 @@
 import { RECORDS } from '../engine/news.js';
-import { CORRECTION, cap, exText, formatWeight, muscleName, newsText, noun, openingText, roundTonnes } from '../engine/texts.js';
+import { CORRECTION, cap, count, employeeText, exText, formatWeight, muscleName, newsText, noun, openingText, roundTonnes, wantedText } from '../engine/texts.js';
 
 const QUIET = 4; // seconds left still after the last thing lands, to read and take a screenshot
 
@@ -27,9 +27,9 @@ const dateLine = ({ week, sample }, t, cls = '') =>
 
 function opening(edition, tone) {
   const { days, workouts } = edition.opening;
-  const { count, line } = openingText(workouts, tone);
+  const { count: total, line } = openingText(workouts, tone);
   const stamped = days.filter(Boolean).length;
-  const total = 2.5 + stamped * .35, punch = total + .8;
+  const sum = 2.5 + stamped * .35, punch = sum + .8;
   let n = 0;
   const mark = () => {
     const when = at(2.3 + n++ * .35);
@@ -42,7 +42,7 @@ function opening(edition, tone) {
     ${dateLine(edition, t, 'rise')}
     <h2 class="head stamp" style="--d:1s">Your week in training</h2>
     <div class="days rise" style="--d:1.7s">${DAYS.map((day, i) => `<div>${day}${days[i] ? mark() : ''}</div>`).join('')}</div>
-    <p class="head count stamp" style="${at(total)}" ${t(count)}></p>
+    <p class="head count stamp" style="${at(sum)}" ${t(total)}></p>
     <p class="punch rise" style="${at(punch)}" ${t(line)}></p>`);
 }
 
@@ -63,33 +63,27 @@ function cover(edition, item, tone, unit) {
         <use href="#${drawing(lifts[0]?.equipment ?? 'dumbbell')}" x="72" y="64" width="56" height="28" color="#F6EDDC" stroke="#1B1A17" stroke-width="2"/></svg>
         ${tone === 'hevy' ? '<svg class="circle" viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="mark" style="--d:2.9s;stroke-width:5" pathLength="1" d="M66 60c20-16 66-14 72 12s-40 32-66 24-22-34 14-40"/></svg>' : ''}</div>
       ${unnamed ? `<b class="name" ${t(unnamed)}></b>` : ''}
+      ${tone === 'hevy' && item.id.startsWith('same-weight') ? `<b class="name">${loadOf(item, unit)} · ${count(item.weeks, 'week')}</b>` : ''}
       <p class="punch rise" style="--d:4.2s" ${t(punch)}></p>
     </article></div>`);
 }
 
-// ---- moving numbers ----
+// ---- moving numbers, played by motion.js ----
 
-// Every digit rolls like an odometer and stops on the real number. `.ghost` is its motion blur.
-function odometer(value, start, secs = 1.6) {
-  const reel = (digit, i) => {
-    const rows = Array.from({ length: 9 + i * 5 }, (_, k, last = 8 + i * 5) => (digit + 10 * 9 - last + k) % 10).join('<br>');
-    return `<span class="reel"><span class="strip"><span class="sharp">${rows}</span><span class="ghost">${rows}</span></span></span>`;
-  };
-  const text = String(value);
-  return `<span class="odometer" role="img" aria-label="${text}" style="${at(start)};--t:${secs}s">${[...text].map((c, i) => /\d/.test(c) ? reel(+c, i) : c).join('')}</span>`;
+// From 0 to the real number, always going up and never past it.
+export function countUp(value, most = 7) {
+  const places = (String(value).split('.')[1] ?? '').length;
+  if (!places && value <= most) return Array.from({ length: +value + 1 }, (_, i) => String(i));
+  return [...new Set(Array.from({ length: most + 1 }, (_, i) => (value * (1 - (1 - i / most) ** 2)).toFixed(places)))];
 }
 
-// The last plate of the podium counts up, almost gets there and falls back to the same number.
-function almost(value, extra, start) {
-  const rows = Array.from({ length: extra + 1 }, (_, i) => Number((+value + i).toFixed(2))).join('<br>');
-  return `<span class="reel almost" role="img" aria-label="${value}" style="${at(start)};--n:${extra}"><span class="strip"><span class="sharp">${rows}</span><span class="ghost">${rows}</span></span></span>`;
-}
+const number = (value, start, secs) =>
+  `<span class="number" role="img" aria-label="${value}" data-count="${countUp(value).slice(0, -1)}" data-at="${start}" data-secs="${secs}">${value}</span>`;
 
 // Scoreboard plates that flip up to the number: the new top half shows, the new bottom half falls.
 const FLIP = .16;
 function flaps(value, start) {
-  const values = Array.from({ length: Math.min(value, 7) + 1 }, (_, i, first = value - Math.min(value, 7)) => first + i);
-  return `<span class="flaps" role="img" aria-label="${value}">${values.map((n, i) =>
+  return `<span class="flaps" role="img" aria-label="${value}">${countUp(value, 7).map((n, i) =>
     `<span class="up${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span><span class="down${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span>`).join('')}</span>`;
 }
 
@@ -144,7 +138,7 @@ function numberScene(item, tone, unit, before) {
   const value = String(NUMBERS[item.id](item));
   const hit = 2.1, joke = 4;
   return screen({ ...newsLook(item, tone, before), cls: 'news', secs: joke + stay({ headline, punch }) }, t => `
-    <div class="shake" style="${at(hit)}"><div class="huge" style="${at(hit - .1)};--size:${Math.min(58, 136 / value.length)}">${odometer(value, .3, 1.7)}${tone === 'hevy' ? CIRCLE(hit + .3) : ''}</div></div>
+    <div class="huge" style="--size:${Math.min(58, 136 / value.length)}">${number(value, .3, 1.5)}${tone === 'hevy' ? CIRCLE(hit + .3) : ''}</div>
     <h2 class="head stamp" style="${at(hit + .3)};--r:${tone === 'hevy' ? -1 : 0}deg" ${t(headline)}></h2>
     <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
 }
@@ -165,28 +159,29 @@ function scoreScene(item, tone, unit, before) {
     <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="--d:5s;--r:-2deg" ${t(punch)}></p>`);
 }
 
-// Weeks 1 to `weeks`. In a very long streak, some go missing in the middle, where the pan is a blur.
+// Weeks 1 to `weeks`; a very long streak skips the middle and says so.
 const climbed = weeks => weeks <= 20 ? Array.from({ length: weeks }, (_, i) => i + 1)
-  : [1, 2, 3, 4, 5, 6, 7, 8, ...Array.from({ length: 12 }, (_, i) => weeks - 11 + i)];
+  : [1, 2, 3, 4, 5, 6, 7, 8, null, ...Array.from({ length: 11 }, (_, i) => weeks - 10 + i)];
 
+// Weeks drop one by one. After the fifth the camera follows them, so the last 5 stay on screen.
+// Then the last plate tries to go up, and its number with it.
 function podium(item, unit) {
   const { headline, punch } = newsText(item, 'light', unit);
   const { title, equipment } = item.exercise;
   const [value, measure] = loadOf(item, unit).split(' ');
-  const weeks = climbed(item.weeks);
-  const pan = weeks.length > 5 ? 1 + weeks.length * .09 : 0;
-  const last = weeks.length > 5 ? 1.2 + pan : .32 + (weeks.length - 1) * .17;
-  const plate = number => `<div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}">${number}<small>${measure}</small></div>`;
-  const step = (week, number = value, cls = '', d = 0) => `<div class="step ${cls}" style="${at(d)}">${plate(number)}<div class="block">Week<b>${week}</b></div></div>`;
-  const before = weeks.slice(0, -1);
-  return screen({ section: sectionOf(item.id), secs: last + 4 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
+  const weeks = climbed(item.weeks), extra = weeks.length - 5;
+  const pan = 1.4, panSecs = .5 + extra * .14;
+  // Same curve as the camera (sine.inOut): a week lands when its place is in view.
+  const drop = i => i < 5 ? .5 + i * .16 : pan + panSecs * Math.acos(1 - 2 * (i - 4) / extra) / Math.PI - .35;
+  const attempt = drop(weeks.length - 1) + .8, fallen = attempt + 2;
+  const higher = Array.from({ length: item.byReps ? 2 : 5 }, (_, i) => Number((+value + i + 1).toFixed(2)));
+  const step = (week, i) => week === null ? `<div class="step skip" data-at="${drop(i)}">…</div>`
+    : `<div class="step" data-at="${drop(i)}"><div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}"><span class="number">${value}</span><small>${measure}</small></div><div class="block">Week<b>${week}</b></div></div>`;
+  return screen({ section: sectionOf(item.id), secs: fallen + 1.6 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
     <div class="banner" ${t(title)}></div>
-    <div class="steps"><div class="track${pan ? ' pan' : ''}" style="--d:1.2s;--t:${pan.toFixed(2)}s">
-      ${before.map((week, i) => step(week, value, i < 5 ? 'climb' : '', .32 + i * .17)).join('')}
-      ${step(weeks.at(-1), almost(value, item.byReps ? 2 : 5, last), 'struggle', last)}
-      ${pan ? `<div class="smear" aria-hidden="true">${before.map(week => step(week)).join('')}</div>` : ''}</div></div>
-    <h2 class="head stamp" style="${at(last + 2.4)}" ${t(headline)}></h2>
-    <p class="punch rise" style="${at(last + 4)}" ${t(punch)}></p>`);
+    <div class="steps"><div class="track" data-at="${pan}" data-secs="${panSecs}" data-try="${attempt}" data-higher="${higher}">${weeks.map(step).join('')}</div></div>
+    <h2 class="head stamp" style="${at(fallen)}" ${t(headline)}></h2>
+    <p class="punch rise" style="${at(fallen + 1.6)}" ${t(punch)}></p>`);
 }
 
 const loadOf = (item, unit) => item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
@@ -257,21 +252,33 @@ function leakedChat(item) {
       <p class="bub rise" style="${at(start(i) + 1.3)}" ${t(text)}></p></div>`).join('')}</div></div>`);
 }
 
+// Rep Report: two stories with their joke, then everything together, quiet, for a screenshot.
+function reportStory({ headline, punch }, tone, before, picture) {
+  return screen({ ...pickLook(LOOKS[tone], before), section: 'Rep Report', cls: 'news', secs: 3.2 + stay({ headline, punch }) }, t => `
+    ${picture(t)}
+    <h2 class="head stamp" style="--d:1.4s;--r:${tone === 'hevy' ? -1 : 0}deg" ${t(headline)}></h2>
+    <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="--d:3.2s;--r:-2deg" ${t(punch)}></p>`);
+}
+
+const employeeStory = (employee, tone, before) => reportStory(employeeText(employee, tone), tone, before, t => `
+    <div class="frame swing" style="--d:.2s"><svg aria-hidden="true"><use href="#trophy"/></svg><b ${t(cap(muscleName(employee.muscle)))}></b></div>`);
+
+const wantedStory = (wanted, tone, before) => reportStory(wantedText(wanted, tone), tone, before, () => `
+    <div class="mugshot stamp" style="--d:.2s;--r:-2deg"><svg aria-hidden="true"><use href="#${drawing(wanted.equipment)}"/></svg><b>Most Wanted</b></div>`);
+
 const REPORT = {
   light: [{ bg: '#C8321F', fg: '#fff' }, { bg: '#1B1A17', fg: '#F6EDDC' }],
   hevy: [{ bg: '#1B1A17', fg: '#F6EDDC' }, { bg: '#C8321F', fg: '#fff' }]
 };
 
-function repReport({ report }, tone, before) {
-  const { workouts, sets, tonnes, employee, mostWanted, correction } = report;
+function reportSummary({ workouts, sets, tonnes, employee, mostWanted, correction }, tone, before) {
   const totals = [[workouts, noun(workouts, 'Workout')], [sets, noun(sets, 'Set')], [roundTonnes(tonnes), noun(roundTonnes(tonnes), 'Tonne')]];
-  const end = correction ? 4.8 : 3.6;
-  return screen({ ...pickLook(REPORT[tone], before), section: 'Rep Report', cls: 'report', secs: end + 5 }, t => `
+  return screen({ ...pickLook(REPORT[tone], before), section: 'Rep Report', cls: 'report', secs: correction ? 8.5 : 7.5 }, t => `
     <h2 class="head stamp" style="--d:.1s">Rep Report</h2>
-    <div class="totals">${totals.map(([value, label], i) => `<div class="cut stamp" style="--r:${[-3, 2, -2][i]}deg;${at(.5 + i * .25)}"><b>${odometer(value, .7 + i * .25, 1.5)}</b>${label}</div>`).join('')}</div>
-    ${employee ? `<div class="cut wide stamp" style="--r:1.5deg;--d:2.4s">Employee of the Week<b ${t(cap(muscleName(employee.muscle)))}></b>${employee.sets} ${noun(employee.sets, 'set')}</div>` : ''}
-    ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:3.3s"><svg aria-hidden="true"><use href="#${drawing(mostWanted.equipment)}"/></svg><div>Most Wanted<b ${t(mostWanted.title)}></b></div></div>` : ''}
-    ${correction ? `<p class="fix stamp" style="--r:-1deg;--d:4.8s" ${t(CORRECTION)}></p>` : ''}`);
+    <div class="totals">${totals.map(([value, label], i) => `<div class="cut stamp" style="--r:${[-3, 2, -2][i]}deg;${at(.4 + i * .12)}"><b>${number(value, .6 + i * .12, 1.1)}</b>${label}</div>`).join('')}</div>
+    ${employee ? `<div class="cut wide stamp" style="--r:1.5deg;--d:1.9s">Employee of the Week<b ${t(cap(muscleName(employee.muscle)))}></b>${count(employee.sets, 'set')}</div>` : ''}
+    ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:2.2s"><svg aria-hidden="true"><use href="#${drawing(mostWanted.equipment)}"/></svg><div>Most Wanted<b ${t(mostWanted.title)}></b></div></div>` : ''}
+    ${correction ? `<p class="fix stamp" style="--r:-1deg;--d:3.2s" ${t(CORRECTION)}></p>` : ''}`);
 }
 
 const ENDING = {
@@ -299,7 +306,10 @@ export function makeScreens(edition, tone, unit) {
   const before = () => screens.at(-1).bg;
   for (const item of news) screens.push(sceneOf(item.id)(item, tone, unit, before()));
   screens.push(...edition.exFiles.map(tone === 'light' ? interview : leakedChat));
-  screens.push(repReport(edition, tone, before()));
+  const { employee, mostWanted } = edition.report;
+  if (employee) screens.push(employeeStory(employee, tone, before()));
+  if (mostWanted) screens.push(wantedStory(mostWanted, tone, before()));
+  screens.push(reportSummary(edition.report, tone, before()));
   screens.push(ending(edition, tone, before()));
   return screens;
 }

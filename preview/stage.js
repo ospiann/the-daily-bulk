@@ -40,7 +40,7 @@ function wanted(tone, unit) {
       return scened ? added(parts, without) : added({ news: [item] }, without);
     }
     if (mode === 'ex') return added({ exFiles: [exItem(a, Number(b), c)] }, {});
-    if (mode === 'report') return make({ correction: a === '1' }).find(s => s.section === 'Rep Report');
+    if (mode === 'report') return make({ correction: a === '1' }).filter(s => s.section === 'Rep Report').at({ employee: 0, wanted: 1 }[a] ?? -1);
     return make({}).at(mode === 'opening' ? 0 : -1);
   };
   const found = one() ?? { bg: '#222', fg: '#fff', cls: '', section: '', html: '<h2 class="head" data-t="0"></h2>', texts: ['No scene yet'] };

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exItem, newsItem, previewEdition, CHARACTERS } from '../preview/items.js';
-import { makeScreens } from '../public/app/screens.js';
+import { countUp, makeScreens } from '../public/app/screens.js';
 import { ORDER } from '../public/engine/news.js';
-import { variantsOf } from '../public/engine/texts.js';
+import { employeeText, variantsOf, wantedText } from '../public/engine/texts.js';
 
 const HOSTILE = '<img src=x onerror=alert(1)>';
 const tones = ['light', 'hevy'];
@@ -22,6 +22,29 @@ function check(screens, label) {
   }
 }
 
+test('numbers count from 0 up to the real one and never past it', () => {
+  for (const value of ['0', '1', '4', '8', '9', '71', '150', '8.4', '1000']) {
+    const steps = countUp(value);
+    assert.equal(steps[0], value.includes('.') ? '0.0' : '0');
+    assert.equal(steps.at(-1), value);
+    assert.ok(steps.every((n, i) => !i || +n > +steps[i - 1]), `${value}: ${steps}`);
+  }
+});
+
+test('Rep Report stories', () => {
+  const lines = tone => [employeeText({ muscle: 'chest', sets: 18 }, tone), wantedText({ title: 'Squat (Barbell)', days: 19 }, tone)]
+    .map(({ headline, punch }) => `${headline} | ${punch}`);
+  assert.deepEqual(lines('light'), [
+    'Chest named employee of the week with 18 sets | The prize is more sets.',
+    "Have you seen Squat (Barbell)? Last trained 19 days ago | Approach slowly. It may ask where you've been."
+  ]);
+  assert.deepEqual(lines('hevy'), [
+    '18 sets of chest. Employee of the week | I asked who voted. It was you. All 18 times.',
+    "Wanted: Squat (Barbell). Missing for 19 days | It's at your gym. It's been there the whole time."
+  ]);
+  assert.equal(employeeText({ muscle: 'chest', sets: 1 }, 'hevy').punch, 'I asked who voted. It was you. Once.');
+});
+
 for (const tone of tones) {
   test(`every news works as the cover and as its own scene (${tone})`, () => {
     for (const id of [...ORDER, 'quiet-week']) {
@@ -30,7 +53,7 @@ for (const tone of tones) {
         for (const unit of ['kg', 'lb']) {
           check(makeScreens(previewEdition({ news: [item] }), tone, unit), `${id} ${v} cover`);
           const screens = makeScreens(previewEdition({ news: [filler, item] }), tone, unit);
-          assert.equal(screens.length, 5, `${id} has its own scene`);
+          assert.equal(screens.length, 7, `${id} has its own scene`);
           check(screens, `${id} ${v} scene`);
         }
       }

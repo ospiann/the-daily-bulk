@@ -16,6 +16,8 @@ if (process.env.NODE_ENV !== 'production') {
   });
   app.use('/preview/*', serveStatic({ root, rewriteRequestPath: path => path.slice('/preview'.length) }));
 }
+app.get('/vendor/gsap.min.js', async c =>
+  c.body(await readFile(new URL('./node_modules/gsap/dist/gsap.min.js', import.meta.url)), 200, { 'Content-Type': 'text/javascript; charset=utf-8' }));
 app.use('/*', serveStatic({ root: fileURLToPath(new URL('./public', import.meta.url)) }));
 
 serve({ fetch: app.fetch, port: Number(process.env.PORT) || 3000 }, ({ port }) => console.log(`http://localhost:${port}`));

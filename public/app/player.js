@@ -1,9 +1,11 @@
+import { play } from './motion.js';
+
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 let makeScreens, unit, setUnit;
-let screens = [], at = -1, tone, screen, timer;
+let screens = [], at = -1, tone, screen, timer, motion;
 let paused = false, held = false, down = null;
 
 // ---- one screen at a time ----
@@ -11,6 +13,7 @@ let paused = false, held = false, down = null;
 function show(i) {
   at = Math.max(0, Math.min(screens.length - 1, i));
   const { bg, fg, accent = fg, cls, html, texts, section } = screens[at];
+  motion?.kill();
   screen?.remove();
   screen = document.createElement('section');
   screen.className = `screen ${tone} ${cls}` + (calm.matches ? ' still' : '');
@@ -22,6 +25,8 @@ function show(i) {
   stage.prepend(screen);
   stage.style.setProperty('--fg', fg);
   fit();
+  motion = calm.matches ? null : play(screen);
+  motion?.paused(paused || held);
   for (const b of document.querySelectorAll('.nav button')) b.setAttribute('aria-current', b.textContent === section);
   run();
 }
@@ -129,6 +134,7 @@ function tear(old) {
 const icons = { pause: 'M4 2h4v14H4zM10 2h4v14h-4z', play: 'M4 1l12 8-12 8z' };
 function sync() {
   stage.classList.toggle('paused', paused || held);
+  motion?.paused(paused || held);
   $('#pause').innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${paused ? icons.play : icons.pause}"/></svg>`;
   $('#pause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
 }
