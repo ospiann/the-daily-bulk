@@ -44,10 +44,10 @@ const contract = text => text.replace(/\b(a|de) el\b/g, (_, word) => word === 'a
 
 const and = title => /^(i|hi(?!e))/i.test(title) ? 'e' : 'y';
 
-// With its article: "la 1:05 p. m.", "las 6:42 p. m."
+// With its article: "la 1:05 p. m.", "las 6:42 p. m.", always in one line
 function clock(minute) {
   const hour = Math.floor(minute / 60), twelve = hour % 12 || 12;
-  return { article: twelve === 1 ? 'la' : 'las', time: `${twelve}:${String(minute % 60).padStart(2, '0')} ${hour < 12 ? 'a.' : 'p.'} m.` };
+  return { article: twelve === 1 ? 'la' : 'las', time: `${twelve}:${String(minute % 60).padStart(2, '0')}\u00a0${hour < 12 ? 'a.' : 'p.'}\u00a0m.` };
 }
 
 const NEWS = {
@@ -435,5 +435,20 @@ export const UI = {
   madeUp: 'Edición de muestra con datos inventados.',
   legal: 'Complemento independiente para Hevy. Hevy no lo opera, patrocina ni respalda.',
   pick: 'Elige tu edición', light: 'Cobertura deportiva seria de tu semana.', hevy: 'Misma semana. Menos paciencia.',
-  open: 'Abrir', hold: 'Mantén presionado', pause: 'Pausar', play: 'Reproducir', nav: 'Secciones'
+  open: 'Abrir', hold: 'Mantén presionado', pause: 'Pausar', play: 'Reproducir', nav: 'Secciones',
+  desk: {
+    line: 'Tus entrenos reales, convertidos en un periódico satírico.',
+    connect: 'Conectar con Hevy', sample: 'Ver una edición de muestra',
+    reads: 'Solo leemos tus entrenos y ejercicios. Nuestro servidor no los guarda.',
+    printing: 'Imprimiendo tu edición…', pages: (a, b) => `${a} de ${b} páginas`, retry: 'Intentar otra vez', disconnect: 'Desconectar',
+    // avisos: [título, texto]
+    denied: ['Sin acceso no hay noticia', 'Rechazaste el acceso en Hevy. Conéctate cuando quieras o mira la edición de muestra.'],
+    login: ['No se logró la conexión', 'Hevy no confirmó tu acceso. Intenta conectar otra vez.'],
+    session: ['Tu pase de prensa venció', 'Conecta otra vez con Hevy para imprimir tu edición.'],
+    limit: ['Demasiados lectores a la vez', 'Hevy no acepta más solicitudes por ahora. Espera 5 minutos e intenta otra vez.'],
+    hevy: ['Hevy no contesta', 'No imprimimos tu edición porque falta una parte de tu historial. Intenta más tarde.'],
+    setup: ['La redacción aún no tiene teléfono', 'Esta copia de The Daily Bulk no tiene credenciales de Hevy. Puedes ver la edición de muestra.'],
+    offline: ['No pudimos desconectarte', 'Revisa tu conexión a internet e intenta otra vez.'],
+    disconnected: ['Desconexión completa', 'Tus entrenos ya no están en este navegador. Para revocar también el acceso, abre Hevy y entra en «Apps and AI plugins».']
+  }
 };

@@ -353,7 +353,9 @@ function ending(edition, tone, before) {
     <h2 class="head stamp" style="--d:.1s">${T.UI.next}</h2>
     <button class="rise" style="--d:.7s" data-pick="${to}">${T.UI.readAs(T.UI.tones[to])}</button>
     <button class="rise" style="--d:.85s" data-go="0">${T.UI.replay}</button>
-    <p class="rise" style="--d:1.1s">${edition.sample ? `${T.UI.madeUp} ` : ''}${T.UI.legal}</p>`);
+    ${edition.sample ? `<a class="rise" style="--d:1s" href="/login">${T.UI.desk.connect}</a>` : ''}
+    <p class="rise" style="--d:1.1s">${edition.sample ? `${T.UI.madeUp} ` : ''}${T.UI.legal}</p>
+    ${edition.sample ? '' : `<button class="leave rise" style="--d:1.2s" data-disconnect>${T.UI.desk.disconnect}</button>`}`);
 }
 
 // Each story uses the unit of its exercise; `unit` is only for when its weights do not tell.

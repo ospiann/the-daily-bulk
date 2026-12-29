@@ -464,5 +464,20 @@ export const UI = {
   madeUp: 'Sample edition with made-up data.',
   legal: 'Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.',
   pick: 'Pick your edition', light: 'Serious sports coverage of your week.', hevy: 'Same week. Angrier journalist.',
-  open: 'Open', hold: 'Hold to open', pause: 'Pause', play: 'Play', nav: 'Sections'
+  open: 'Open', hold: 'Hold to open', pause: 'Pause', play: 'Play', nav: 'Sections',
+  desk: {
+    line: 'Your real gym workouts, turned into a satirical newspaper.',
+    connect: 'Connect with Hevy', sample: 'Read a sample edition',
+    reads: 'We only read your workouts and exercises. Our server does not store them.',
+    printing: 'Printing your edition…', pages: (a, b) => `${a} of ${b} pages`, retry: 'Try again', disconnect: 'Disconnect',
+    // notices: [title, text]
+    denied: ['No access, no story', 'You declined the access in Hevy. Connect whenever you like, or read the sample.'],
+    login: ['The connection did not go through', 'Hevy did not confirm your access. Try connecting again.'],
+    session: ['Your press pass expired', 'Connect with Hevy again to print your edition.'],
+    limit: ['Too many readers at once', 'Hevy is not taking more requests right now. Wait 5 minutes and try again.'],
+    hevy: ['Hevy is not answering', 'We did not print your edition, because part of your history is missing. Try again in a while.'],
+    setup: ['The newsroom has no phone line yet', 'This copy of The Daily Bulk has no Hevy credentials. You can still read the sample.'],
+    offline: ['We could not disconnect you', 'Check your internet connection and try again.'],
+    disconnected: ['Disconnected', 'Your workouts are gone from this browser. To revoke the access as well, open Hevy and go to “Apps and AI plugins”.']
+  }
 };

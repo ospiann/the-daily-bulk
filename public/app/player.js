@@ -8,7 +8,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
 let makeScreens, lang, setLang, ui;
 let screens = [], at = -1, tone, screen, timer, motion;
-let paused = false, held = false, down = null;
+let paused = false, held = false, down = null, listening = false;
 
 // ---- one screen at a time ----
 
@@ -173,7 +173,7 @@ function listen() {
   });
   stage.addEventListener('pointerdown', e => {
     if (choosing() && sideOf(e) && !e.button) hold(sideOf(e));
-    if (at < 0 || e.target.closest('button') || e.button) return;
+    if (at < 0 || e.target.closest('a,button') || e.button) return;
     down = { x: e.clientX, t: performance.now() }; held = true; sync();
   });
   addEventListener('pointerup', e => {
@@ -188,12 +188,27 @@ function listen() {
     if (at < 0) return;
     if (e.key === 'ArrowRight') show(at + 1);
     else if (e.key === 'ArrowLeft') show(at - 1);
-    else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); $('#pause').click(); }
+    else if (e.key === ' ' && !e.target.closest('a,button')) { e.preventDefault(); $('#pause').click(); }
   });
+}
+
+// Takes the edition off the stage, so another screen or another edition can come in.
+export function stop() {
+  motion?.kill();
+  cancelAnimationFrame(timer);
+  cancelAnimationFrame(gripTimer);
+  for (const el of stage.querySelectorAll('.screen:not(.deskpage)')) el.remove();
+  stage.classList.remove('choosing', 'paused');
+  screen = motion = down = null;
+  at = -1;
+  paused = held = false;
+  side = grip = 0;
 }
 
 export function start(options) {
   ({ makeScreens, lang = 'en', setLang = () => {} } = options);
-  listen();
+  stop();
+  if (!listening) listen();
+  listening = true;
   choose();
 }
