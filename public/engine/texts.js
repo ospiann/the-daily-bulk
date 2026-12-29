@@ -1,4 +1,5 @@
-// All copy of the paper, verbatim from SPEC.md. Only placeholders, numbers, plurals and equipment change.
+// All copy of the paper, verbatim from SPEC.md except legs-missing 2 and 3.
+// Only placeholders, numbers, plurals and equipment change.
 
 const LB = 0.45359237;
 
@@ -72,6 +73,16 @@ const NEWS = {
       'The club remains "hopeful" ahead of the next fixture.'],
     hevy: ({ weeks }) => [`Leg day declared a cold case. No new leads in ${count(weeks, 'week')}`,
       'I have a corkboard. I have red string. I do not have a single squat.']
+  }, {
+    light: ({ weeks }) => [`Search for legs enters week ${weeks}`,
+      'Volunteers checked behind the leg press. Nobody had been there.'],
+    hevy: ({ weeks }) => [`Week ${weeks} without legs. The witnesses have stopped talking`,
+      'The squat rack asked for a lawyer.']
+  }, {
+    light: ({ weeks }) => [`Club observes minute of silence as legs miss week ${weeks}`,
+      'The calves requested their own.'],
+    hevy: ({ weeks }) => [`${Words(weeks)} weeks. I put up missing posters for leg day`,
+      'The leg press took one look and asked who that was.']
   }],
   'long-workout': [{
     light: ({ sets, minutes }) => [`${count(sets, 'set')} completed in ${count(minutes, 'minute')}. Officials remain confused`,

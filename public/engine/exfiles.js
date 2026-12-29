@@ -92,9 +92,12 @@ export function findExFiles(facts, past, { legsMissing, comebackPr }) {
     days: item.days,
     sessions
   })).sort(longestFirst);
+  // Nobody appears in two editions in a row, except to announce a return.
   const justSeen = new Set((past.at(-1) ?? []).map(i => i.exercise.id));
-  const second = [...cousins, ...comebacks(facts, past).filter(i => i.exercise.id !== comebackPr)]
-    .find(i => !justSeen.has(i.exercise.id) && !(first && baseName(first.exercise.title) === baseName(i.exercise.title)));
+  const second = [
+    ...cousins.filter(i => !justSeen.has(i.exercise.id)),
+    ...comebacks(facts, past).filter(i => i.exercise.id !== comebackPr)
+  ].find(i => !(first && baseName(first.exercise.title) === baseName(i.exercise.title)));
 
   const items = [first, second].filter(Boolean);
   return { items, mostWanted: exOfTheWeek(pool, [...past, items])?.exercise ?? null };

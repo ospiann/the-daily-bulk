@@ -51,6 +51,13 @@ test('repeats fill up to 3, those with another text first', () => {
   assert.deepEqual(ids(pick(['one-set'], past)), ['one-set']);
 });
 
+test('missing legs come back after 2 weeks with another text, and never as filler', () => {
+  const legs = past => pick(['legs-missing'], past).map(n => n.variant);
+  assert.deepEqual(legs([['legs-missing']]), []);
+  assert.deepEqual(legs([['legs-missing'], []]), [2]);
+  assert.deepEqual(legs([['legs-missing'], [], ['legs-missing'], []]), [3]);
+});
+
 test('variants advance every time a topic returns and then start over', () => {
   const variant = times => pick([about('favorite', 'a')], Array(times).fill(['favorite']))[0].variant;
   assert.deepEqual([0, 1, 2, 3].map(variant), [1, 2, 3, 1]);
@@ -170,14 +177,15 @@ for (const seed of [1, 7, 42, 99, 2031]) {
       const names = edition.exFiles.map(e => e.exercise.id);
       const before = i ? editions[i - 1].exFiles.map(e => e.exercise.id) : [];
       assert.ok(names.length <= 2);
-      assert.ok(!names.some(id => before.includes(id)), 'an ex appears in two editions in a row');
+      // Returning is the only reason to appear twice in a row.
+      assert.ok(!edition.exFiles.some(e => e.kind !== 'back' && before.includes(e.exercise.id)), 'an ex appears in two editions in a row');
       assert.equal(new Set(edition.exFiles.map(e => baseName(e.exercise.title))).size, names.length, 'both screens share an exercise');
       if (edition.report.mostWanted) assert.ok(!names.includes(edition.report.mostWanted.id));
 
       assert.ok(edition.news.length >= 1 && edition.news.length <= 5);
       assert.equal(new Set(ids(edition.news)).size, edition.news.length);
       const recent = new Set(editions.slice(Math.max(0, i - 4), i).flatMap(e => ids(e.news)));
-      const repeated = ids(edition.news).filter(id => id !== 'quiet-week' && recent.has(id));
+      const repeated = ids(edition.news).filter(id => !['quiet-week', 'legs-missing'].includes(id) && recent.has(id));
       if (edition.news.length > 3) assert.deepEqual(repeated, []);
     });
 

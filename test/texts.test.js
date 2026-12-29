@@ -65,7 +65,7 @@ test('every news id, tone and variant renders clean text', () => {
 });
 
 test('variant counts', () => {
-  const three = ['muscle-overload', 'favorite', 'pr', 'pr-month', 'comeback-pr'];
+  const three = ['legs-missing', 'muscle-overload', 'favorite', 'pr', 'pr-month', 'comeback-pr'];
   for (const id of Object.keys(ITEMS)) assert.equal(variantsOf(id), three.includes(id) ? 3 : 1, id);
 });
 
@@ -171,6 +171,10 @@ test('exact text of variant 1 for every id in both tones', () => {
 
 test('exact text of variants 2 and 3', () => {
   const expected = [
+    ['legs-missing', 2, 'light', 'Search for legs enters week 4 | Volunteers checked behind the leg press. Nobody had been there.'],
+    ['legs-missing', 2, 'hevy', 'Week 4 without legs. The witnesses have stopped talking | The squat rack asked for a lawyer.'],
+    ['legs-missing', 3, 'light', 'Club observes minute of silence as legs miss week 4 | The calves requested their own.'],
+    ['legs-missing', 3, 'hevy', 'Four weeks. I put up missing posters for leg day | The leg press took one look and asked who that was.'],
     ['muscle-overload', 2, 'light', 'Upper back clocks 19 sets in one workout | The coach reportedly forgot there was a bench.'],
     ['muscle-overload', 2, 'hevy', '19 sets of upper back in one workout | The first one got the message. The other 18 were personal.'],
     ['muscle-overload', 3, 'light', 'Upper back attends 19-set meeting | Attendees agree it could have been an email.'],

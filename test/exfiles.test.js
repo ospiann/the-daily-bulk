@@ -63,6 +63,7 @@ const replaced = [...weekly('curl', -12, -5), ...weekly('curlbb', -4, 0)];
 test('a lift replaced by its cousin takes the second screen, once', () => {
   const { items } = at(replaced);
   assert.deepEqual(items.map(i => [i.kind, i.exercise.id, i.cousin.id, i.sessions]), [['cousin', 'curl', 'curlbb', 5]]);
+  assert.equal(at(replaced, 0, [[seen('curl', 'arms', 21)]]).items.length, 0); // shown last week as an ex: waits
   const past = [items, [], [], []];
   assert.equal(at(replaced, 0, past).items.length, 0);
   assert.equal(at(replaced, 0, [...past, []]).items[0].kind, 'ex');
@@ -93,12 +94,12 @@ test('a lift that comes back this week says so, with or without the same weight'
   assert.equal(at([...weekly('press', -12, -2), workout(day(0, 0), [lift('press')])]).items.length, 0);
 });
 
-test('the return is dropped after comeback-pr, a recent return of that character or last edition', () => {
+test('the return is dropped after comeback-pr or a recent return of that character, not after last edition', () => {
   const list = [...weekly('press', -12, -7), workout(day(0, 2), [lift('press')])];
   assert.equal(at(list, 0, [], { ...none, comebackPr: 'press' }).items.length, 0);
   assert.equal(at(list, 0, [[seen('raise', 'shoulders', 21, 'back')], [], [], []]).items.length, 0);
   assert.equal(at(list, 0, [[seen('raise', 'shoulders', 21, 'back')], [], [], [], []]).items.length, 1);
-  assert.equal(at(list, 0, [[seen('press', 'shoulders', 45)]]).items.length, 0);
+  assert.equal(at(list, 0, [[seen('press', 'shoulders', 45)]]).items[0].kind, 'back');
 });
 
 test('leg exes stay quiet while legs are missing', () => {

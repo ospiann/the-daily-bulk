@@ -15,8 +15,11 @@ const groupOf = id => GROUPS.find(group => group.includes(id)) ?? [id];
 
 const exercisesOf = item => (item.exercises ?? [item.exercise]).filter(Boolean).map(e => e.id);
 
+// Missing legs are news again after 2 weeks, always with another text, and never fill a gap before that.
+const LEGS_REST = 1;
+
 export function pickNews(candidates, past) {
-  const recent = new Set(past.slice(-REST).flat().map(n => n.id));
+  const isRecent = ({ id }) => past.slice(id === 'legs-missing' ? -LEGS_REST : -REST).flat().some(n => n.id === id);
   const chosen = [];
 
   const fill = (items, limit) => {
@@ -30,8 +33,8 @@ export function pickNews(candidates, past) {
 
   const byOrder = (a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id);
   const sorted = [...candidates].sort(byOrder);
-  fill(sorted.filter(i => !recent.has(i.id)), MAX_NEWS);
-  const repeated = sorted.filter(i => recent.has(i.id));
+  fill(sorted.filter(i => !isRecent(i)), MAX_NEWS);
+  const repeated = sorted.filter(i => isRecent(i) && i.id !== 'legs-missing');
   fill([...repeated.filter(i => variantsOf(i.id) > 1), ...repeated.filter(i => variantsOf(i.id) === 1)], MIN_NEWS);
 
   return chosen.sort(byOrder).map(item => {
