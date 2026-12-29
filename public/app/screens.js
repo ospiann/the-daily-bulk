@@ -1,4 +1,5 @@
 import { RECORDS } from '../engine/news.js';
+import { arrivals } from './motion.js';
 import { musclePhoto } from './muscles.js';
 import { CORRECTION, cap, count, employeeText, exText, formatWeight, muscleName, newsText, noun, openingText, roundTonnes, wantedText } from '../engine/texts.js';
 
@@ -64,7 +65,7 @@ function cover(edition, item, tone, unit) {
         ${[['#1B1A17', 73.6, 65.6], ['#F6EDDC', 72, 64]].map(([color, x, y]) => `<use href="#${drawing(lifts[0]?.equipment ?? 'dumbbell')}" x="${x}" y="${y}" width="56" height="28" color="${color}"/>`).join('')}</svg>
         ${tone === 'hevy' ? '<svg class="circle" viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="mark" style="--d:2.9s;stroke-width:5" pathLength="1" d="M66 60c20-16 66-14 72 12s-40 32-66 24-22-34 14-40"/></svg>' : ''}</div>
       ${unnamed ? `<b class="name" ${t(unnamed)}></b>` : ''}
-      ${tone === 'hevy' && item.id.startsWith('same-weight') ? `<b class="name">${loadOf(item, unit)} · ${count(item.weeks, 'week')}</b>` : ''}
+      ${tone === 'hevy' && item.id.startsWith('same-weight') ? `<b class="name">${loadOf(item, unit)} · ${item.loads ? `week ${item.weeks}` : count(item.weeks, 'week')}</b>` : ''}
       <p class="punch rise" style="--d:4.2s" ${t(punch)}></p>
     </article></div>`);
 }
@@ -135,12 +136,37 @@ const NUMBERS = {
   streak: i => i.weeks, 'busiest-week': i => i.sets, 'muscle-overload': i => i.sets, 'same-reps': i => i.reps
 };
 
+// What lands in the heap: [drawing, center, height from the floor, degrees], bottom row first.
+const HEAP = [
+  ['plate', 20, 0, 0], ['dumbbell', 146, 0, 0], ['kettlebell', 84, 0, 0], ['dumbbell', 51, 0, 0], ['plate', 112, 0, 0], ['kettlebell', 172, 0, 8],
+  ['barbell', 48, 19, -5], ['plate', 128, 20, 0], ['kettlebell', 94, 22, -6], ['dumbbell', 156, 19, 9], ['kettlebell', 14, 22, -12],
+  ['plate', 72, 36, 0], ['dumbbell', 108, 40, -7], ['kettlebell', 42, 36, 10], ['plate', 142, 38, 0], ['barbell', 92, 56, 3]
+];
+
+// Every kind of weight rains down, and then the total falls on the heap.
+function heap(value, tone, bg) {
+  const fall = .2 + HEAP.length * .1 + .2;
+  const pieces = HEAP.map(([gear, x, up, turn], i) => `<g transform="translate(${x} ${75 - up}) rotate(${turn})"><g class="falls" style="${at(.2 + i * .1)}"><use href="#${gear}" x="-30" y="-29" width="60" height="30" color="var(--${(i === HEAP.length - 1 ? tone === 'hevy' : i % 3 === 1) ? 'accent' : 'fg'})"/></g></g>`).join('');
+  return { hit: fall + .3, html: `<div class="shake" style="${at(fall + .26)}"><div class="huge total" style="--size:${Math.min(50, 120 / value.length)};${at(fall)}">${value}</div>
+    <svg class="heap" style="--bg:${bg};${at(fall + .26)}" viewBox="0 0 184 78" aria-hidden="true">${pieces}</svg></div>` };
+}
+
+// A tear-off calendar: every week that was trained flies away until this one.
+function calendar(value, tone, bg) {
+  const weeks = climbed(+value), start = .5, times = arrivals(weeks.length - 1, 2.1), hit = start + 2.3;
+  const pages = weeks.map((week, i) => `<b${i < times.length ? ` class="torn" aria-hidden="true" style="${at(start + times[i])};--side:${i % 2 ? 1 : -1}"` : ''}>${week ?? '…'}</b>`);
+  return { hit, html: `<div class="calendar rise" style="--d:.1s;--tab:var(--${bg === '#C8321F' ? 'ink' : 'red'});--size:${value.length > 2 ? 27 : 38}"><span>Week</span><div>${pages.reverse().join('')}${tone === 'hevy' ? CIRCLE(hit + .1) : ''}</div></div>` };
+}
+
+const counter = (value, tone) => ({ hit: 2.1, html: `<div class="huge" style="--size:${Math.min(58, 136 / value.length)}">${number(value, .3, 1.5)}${tone === 'hevy' ? CIRCLE(2.4) : ''}</div>` });
+const PICTURES = { tonnage: heap, streak: calendar };
+
 function numberScene(item, tone, unit, before) {
-  const { headline, punch } = newsText(item, tone, unit);
-  const value = String(NUMBERS[item.id](item));
-  const hit = 2.1, joke = 4;
-  return screen({ ...newsLook(item, tone, before), cls: 'news', secs: joke + stay({ headline, punch }) }, t => `
-    <div class="huge" style="--size:${Math.min(58, 136 / value.length)}">${number(value, .3, 1.5)}${tone === 'hevy' ? CIRCLE(hit + .3) : ''}</div>
+  const { headline, punch } = newsText(item, tone, unit), look = newsLook(item, tone, before);
+  const { hit, html } = (PICTURES[item.id] ?? counter)(String(NUMBERS[item.id](item)), tone, look.bg);
+  const joke = hit + 1.9;
+  return screen({ ...look, cls: 'news', secs: joke + stay({ headline, punch }) }, t => `
+    ${html}
     <h2 class="head stamp" style="${at(hit + .3)};--r:${tone === 'hevy' ? -1 : 0}deg" ${t(headline)}></h2>
     <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
 }
@@ -179,8 +205,11 @@ function podium(item, unit) {
   const drop = i => i < seen ? .5 + i * .16 : passes(pan, panSecs, (i - seen + 1) / extra) - .35;
   const attempt = passes(pan, panSecs, (extra - 1) / extra) - .3, fall = pan + panSecs + 1.3;
   const top = (+value + (item.byReps ? 2 : 5)).toFixed((value.split('.')[1] ?? '').length);
-  const step = (week, i) => week === null ? `<div class="step skip" data-at="${drop(i)}">…</div>`
-    : `<div class="step" data-at="${drop(i)}"><div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}"><span class="number">${value}</span><small>${measure}</small></div><div class="block">Week<b>${week}</b></div></div>`;
+  const step = (week, i) => {
+    if (week === null) return `<div class="step skip" data-at="${drop(i)}">…</div>`;
+    const [load] = loadIn(item, week, unit).split(' ');
+    return `<div class="step" style="--up:${4 * Math.sign(load - value)}" data-at="${drop(i)}"><div class="plate ${equipment}${load.length > 3 ? ' tight' : ''}"><span class="number">${load}</span><small>${measure}</small></div><div class="block">Week<b>${week}</b></div></div>`;
+  };
   return screen({ section: sectionOf(item.id), secs: fall + 1.6 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
     <div class="banner" ${t(title)}></div>
     <div class="steps"><div class="track" data-at="${pan}" data-secs="${panSecs}" data-try="${attempt}" data-fall="${fall}" data-top="${top}">${weeks.map(step).join('')}</div></div>
@@ -189,6 +218,8 @@ function podium(item, unit) {
 }
 
 const loadOf = (item, unit) => item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
+// `loads` comes only when some weeks were different.
+const loadIn = (item, week, unit) => loadOf(item.loads ? { ...item, [item.byReps ? 'reps' : 'weight']: item.loads[week - 1] } : item, unit);
 
 // Where each clue hangs, by how many there are: rows of 3 and 2, 36 units apart.
 const SPOTS = {
@@ -227,7 +258,7 @@ function corkboard(item, unit, title, picture, clue) {
   return screen({ section: sectionOf(item.id), secs: joke + Math.max(6.5, stay({ headline, punch })), bg: '#C08A4C', fg: '#1B1A17', cls: 'news cork' }, t => `
     <div class="cork-wall follow" style="--down:${down};--secs:${panSecs}s;${at(pan)}" aria-hidden="true"></div>
     <div class="case stamp${title.length > 18 ? ' long' : ''}" style="--d:.1s;--r:-1.5deg" ${t(title)}></div>
-    <div class="board" style="--rows:${rows}"><div class="follow" style="--down:${down};--secs:${panSecs}s;${at(pan)}">${pins.map(({ week, x, y, r }, i) => `<div class="clip stamp${week ? '' : ' gap'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(times[i] - .15)}">${week ? `<svg aria-hidden="true"><use href="#${picture}"/></svg>Week ${week}<br>${clue}` : '…'}</div>`).join('')}
+    <div class="board" style="--rows:${rows}"><div class="follow" style="--down:${down};--secs:${panSecs}s;${at(pan)}">${pins.map(({ week, x, y, r }, i) => `<div class="clip stamp${week ? '' : ' gap'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(times[i] - .15)}">${week ? `<svg aria-hidden="true"><use href="#${picture}"/></svg>Week ${week}<br>${clue(week)}` : '…'}</div>`).join('')}
     <svg class="string" viewBox="0 0 88 ${rows}" preserveAspectRatio="none" aria-hidden="true">${pins.map(thread).join('')}</svg></div></div>
     <h2 class="head stamp" style="${at(hit)};--r:-1deg" ${t(headline)}></h2>
     <p class="punch stamp" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
@@ -243,8 +274,8 @@ function missingPoster(item, unit) {
 }
 
 const sameWeight = (item, tone, unit) => tone === 'light' ? podium(item, unit)
-  : corkboard(item, unit, item.exercise.title, drawing(item.exercise.equipment), loadOf(item, unit));
-const legsMissing = (item, tone, unit) => tone === 'light' ? missingPoster(item, unit) : corkboard(item, unit, 'Leg day', 'legs', '0 sets');
+  : corkboard(item, unit, item.exercise.title, drawing(item.exercise.equipment), week => loadIn(item, week, unit));
+const legsMissing = (item, tone, unit) => tone === 'light' ? missingPoster(item, unit) : corkboard(item, unit, 'Leg day', 'legs', () => '0 sets');
 
 const FILES = { 'same-weight-5': sameWeight, 'same-weight-8': sameWeight, 'legs-missing': legsMissing };
 const sceneOf = id => FILES[id] ?? (NUMBERS[id] && numberScene) ?? (SCORES[id] && scoreScene) ?? headlineScene;

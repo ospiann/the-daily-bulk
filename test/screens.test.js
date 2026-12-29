@@ -102,6 +102,20 @@ for (const tone of tones) {
     assert.deepEqual([...new Set(screens.map(s => s.section).filter(Boolean))].slice(-3), ['PR & Prejudice', 'The Ex Files', 'Rep Report']);
   });
 
+  test(`each week shows its own weight (${tone})`, () => {
+    const item = { ...newsItem('same-weight-5'), weeks: 6, loads: [37.5, 40, 42.5, 37.5, 37.5, 37.5] };
+    const [, , { html }] = makeScreens(previewEdition({ news: [newsItem('one-set'), item] }), tone, 'kg');
+    for (const load of ['40', '42.5']) assert.ok(html.includes(tone === 'light' ? `>${load}<` : `${load} kg`), load);
+  });
+
+  test(`the calendar tears off every week but the last (${tone})`, () => {
+    for (const [weeks, torn] of [[8, 7], [16, 15], [104, 19]]) {
+      const [, , { html }] = makeScreens(previewEdition({ news: [newsItem('one-set'), { ...newsItem('streak'), weeks }] }), tone, 'kg');
+      assert.equal(html.split('class="torn"').length - 1, torn);
+      assert.match(html, new RegExp(`<div><b>${weeks}</b>`));
+    }
+  });
+
   test(`same weight works from 5 weeks to 2 years (${tone})`, () => {
     for (const weeks of [5, 6, 8, 20, 21, 104]) {
       const item = { ...newsItem('same-weight-8'), weeks };

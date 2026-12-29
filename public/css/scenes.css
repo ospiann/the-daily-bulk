@@ -35,7 +35,7 @@
 /* 5 steps fit: 5 of 16.4 and 4 gaps of 1.5 make 88. The left clip hides the edge of the sixth. */
 .steps{width:calc(94*var(--u));display:flex;justify-content:flex-end;clip-path:inset(0 0 0 calc(2.4*var(--u)));padding:calc(15*var(--u)) calc(3*var(--u)) calc(1.2*var(--u));margin:calc(-5*var(--u)) calc(-3*var(--u)) 0;overflow:hidden;background:linear-gradient(var(--ink) 0 0) bottom/calc(100% - 6*var(--u)) calc(1.2*var(--u)) no-repeat}
 .step{width:calc(16.4*var(--u));flex:none;text-align:center}
-.track{position:relative;flex:none;display:flex;gap:calc(1.5*var(--u))}
+.track{position:relative;flex:none;display:flex;align-items:flex-end;gap:calc(1.5*var(--u))}
 .skip{align-self:end;padding-bottom:calc(8*var(--u));font-weight:850;font-size:calc(9*var(--u));line-height:1}
 .plate{display:grid;place-content:center;width:calc(16.4*var(--u));height:calc(16.4*var(--u));border-radius:50%;background:var(--ink);color:var(--cream);font-weight:850;font-size:calc(6.2*var(--u));line-height:.95;box-shadow:inset 0 0 0 calc(1*var(--u)) var(--ink),inset 0 0 0 calc(1.5*var(--u)) #f6eddc88}
 .plate.dumbbell{border-radius:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);box-shadow:none}
@@ -44,7 +44,7 @@
 .plate.kettlebell::before{content:"";position:absolute;left:24%;right:24%;bottom:86%;height:calc(6.5*var(--u));border:calc(1.8*var(--u)) solid var(--ink);border-bottom:0;border-radius:calc(4*var(--u)) calc(4*var(--u)) 0 0}
 .plate.tight{font-size:calc(4.7*var(--u))}
 .plate small{font-size:.5em;font-weight:650}
-.block{height:calc(22*var(--u));padding-top:calc(2.4*var(--u));background:var(--red);color:#fff;font-weight:700;font-size:calc(3.7*var(--u));line-height:1.1}
+.block{height:calc((22 + var(--up,0))*var(--u));padding-top:calc(2.4*var(--u));background:var(--red);color:#fff;font-weight:700;font-size:calc(3.7*var(--u));line-height:1.1}
 .block b{display:block;font-family:var(--serif);font-stretch:62%;font-weight:850;font-size:calc(9*var(--u))}
 .news .head{margin-top:calc(8*var(--u));font-size:calc(12.2*var(--k,1)*var(--u));width:100%}
 .news .punch{margin-top:calc(4*var(--u));font-size:calc(5.4*var(--u));width:100%}
@@ -104,6 +104,26 @@
 .light .huge{font-family:var(--serif);font-stretch:62%;font-weight:900}
 .hevy .huge{font-family:var(--slab);color:var(--fg);padding:0 .25em}
 .ring{position:absolute;inset:-4% -8%;width:116%;height:108%;overflow:visible}
+/* tonnage: a heap of weights, and the total falls on it */
+.huge.total{position:relative;z-index:1;margin:0 auto calc(-3*var(--u));line-height:.95;animation:slam .3s cubic-bezier(.6,0,1,.7) var(--d) backwards}
+@keyframes slam{from{transform:translateY(calc(-190*var(--u)))}}
+.heap{display:block;margin:auto;width:calc(88*var(--k,1)*var(--u));height:calc(37.3*var(--k,1)*var(--u));overflow:visible;stroke:var(--bg);stroke-width:5;paint-order:stroke;transform-origin:bottom;animation:squash .4s ease-out var(--d) backwards}
+@keyframes squash{25%{transform:scale(1.04,.84)}60%{transform:scale(.99,1.04)}}
+.falls{animation:falls .42s linear var(--d) backwards}
+@keyframes falls{0%{transform:translateY(-330px) rotate(-50deg);animation-timing-function:cubic-bezier(.5,0,1,.6)}70%{transform:none;animation-timing-function:ease-out}85%{transform:translateY(-6px);animation-timing-function:ease-in}}
+/* streak: a tear-off calendar */
+.calendar{position:relative;width:calc(62*var(--k,1)*var(--u));background:#fff;color:var(--ink);box-shadow:calc(1.6*var(--u)) calc(2*var(--u)) 0 #0004;text-align:center}
+.calendar span{display:block;padding:calc(2.4*var(--u)) 0;background:var(--tab);color:#fff;font-weight:750;font-size:calc(6.5*var(--k,1)*var(--u))}
+.calendar span::before,.calendar span::after{content:"";position:absolute;z-index:1;top:calc(-2.4*var(--u));left:22%;width:calc(2.6*var(--u));height:calc(7*var(--u));border-radius:calc(2*var(--u));background:var(--ink);box-shadow:0 0 0 calc(.6*var(--u)) #fff}
+.calendar span::after{left:auto;right:22%}
+.calendar div{position:relative;height:calc(50*var(--k,1)*var(--u))}
+.calendar b{position:absolute;inset:0;display:grid;place-content:center;background:#fff;font-size:calc(var(--size)*var(--k,1)*var(--u));line-height:1}
+.light .calendar b{font-family:var(--serif);font-stretch:62%;font-weight:900}
+.calendar .ring{inset:7% 10%;width:80%;height:86%}
+.calendar .mark{stroke:var(--red)}
+.hevy .calendar b{font-family:var(--slab);font-weight:400}
+.calendar .torn{opacity:0;transform-origin:top;outline:1px solid #c9c5bd;animation:tear .6s cubic-bezier(.4,0,.9,.6) var(--d) backwards}
+@keyframes tear{from{opacity:1}25%{opacity:1;transform:translateY(calc(3*var(--u))) rotate(calc(var(--side)*7deg))}85%{opacity:1}to{opacity:0;transform:translate(calc(var(--side)*70*var(--u)),calc(75*var(--u))) rotate(calc(var(--side)*65deg))}}
 
 /* scoreboard */
 .score{display:flex;gap:calc(4*var(--u));padding:calc(4*var(--u));border:calc(1*var(--u)) solid var(--cream);border-radius:calc(3*var(--u));background:var(--ink);color:var(--cream);text-align:center;font-weight:750;font-size:calc(4.4*var(--u))}
