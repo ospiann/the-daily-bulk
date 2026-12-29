@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
+import { etag } from 'hono/etag';
 import { routePath } from 'hono/route';
 import { open, seal } from './session.js';
 
@@ -188,6 +189,12 @@ export function createApp({ env = process.env, fetch = globalThis.fetch, now = D
   app.post('/api/logout', c => {
     dropSession(c);
     return c.body(null, 204);
+  });
+
+  // Without this, browsers guess how long to keep each file and mix old scenes with new ones.
+  app.use(etag(), async (c, next) => {
+    await next();
+    c.header('Cache-Control', 'no-cache');
   });
 
   // Local gallery of every screen; it must not exist in production.

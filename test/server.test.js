@@ -334,6 +334,18 @@ test('an unexpected error answers 500 and logs only its name and route', async t
   assert.deepEqual(error.mock.calls[0].arguments, ['RangeError', '/boom']);
 });
 
+test('browsers check every file again, and get it only if it changed', async () => {
+  const { app } = setup();
+  for (const path of ['/', '/app/screens.js', '/css/scenes.css', '/preview/stage.js']) {
+    const first = await app.request(path);
+    assert.equal(first.status, 200, path);
+    assert.equal(first.headers.get('Cache-Control'), 'no-cache', path);
+    const again = await app.request(path, { headers: { 'If-None-Match': first.headers.get('ETag') } });
+    assert.equal(again.status, 304, path);
+    assert.equal(again.headers.get('Cache-Control'), 'no-cache', path);
+  }
+});
+
 test('static index at /, preview only outside production', async () => {
   const dev = setup({}).app;
   const production = setup({ NODE_ENV: 'production' }).app;

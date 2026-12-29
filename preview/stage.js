@@ -11,6 +11,7 @@ const [mode, a, b, c] = (query.get('sel') || 'full').split(':');
 const example = EXAMPLES.find(e => e.title === query.get('exercise'));
 const withExample = item => {
   if (example && item.exercise) item.exercise = example;
+  if (example && item.exercises) item.exercises = [example, item.exercises[1]];
   return item;
 };
 
@@ -29,11 +30,15 @@ const unit = query.get('unit') === 'lb' ? 'lb' : 'kg';
 const lang = query.get('lang') === 'es' ? 'es' : 'en';
 
 function wanted(tone, lang) {
-  const make = parts => makeScreens(previewEdition(parts), tone, unit, lang);
+  const make = parts => {
+    const edition = previewEdition(parts);
+    Object.assign(edition.report.mostWanted, example);
+    return makeScreens(edition, tone, unit, lang);
+  };
   if (mode === 'full') {
     return make({
       news: ['pr', 'same-weight-8', 'long-workout', 'tonnage', 'streak'].map(id => news(id)),
-      exFiles: [exItem('arms', 45), exItem('chest', 180)],
+      exFiles: [withExample(exItem('arms', 45)), exItem('chest', 180)],
       correction: true
     });
   }
