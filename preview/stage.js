@@ -1,6 +1,8 @@
 // The real player, fed with made-up items: the hash says which screens to keep.
 import { start } from '/app/player.js';
 import { makeScreens } from '/app/screens.js';
+import { UI as EN } from '/engine/texts.js';
+import { UI as ES } from '/engine/texts-es.js';
 import { exItem, newsItem, previewEdition } from '/preview/items.js';
 
 const query = new URLSearchParams(location.hash.slice(1));
@@ -18,9 +20,10 @@ function news(id, variant = 1) {
 }
 
 const unit = query.get('unit') === 'lb' ? 'lb' : 'kg';
+const lang = query.get('lang') === 'es' ? 'es' : 'en';
 
-function wanted(tone) {
-  const make = parts => makeScreens(previewEdition(parts), tone, unit);
+function wanted(tone, lang) {
+  const make = parts => makeScreens(previewEdition(parts), tone, unit, lang);
   if (mode === 'full') {
     return make({
       news: ['pr', 'same-weight-8', 'long-workout', 'tonnage', 'streak'].map(id => news(id)),
@@ -44,7 +47,7 @@ function wanted(tone) {
       return scened ? added(parts, without) : added({ news: [item] }, without);
     }
     if (mode === 'ex') return added({ exFiles: [exItem(a, Number(b), c)] }, {});
-    if (mode === 'report') return make({ correction: a === '1' }).filter(s => s.section === 'Rep Report').at({ employee: 0, wanted: 1 }[a] ?? -1);
+    if (mode === 'report') return make({ correction: a === '1' }).filter(s => s.section === (lang === 'es' ? ES : EN).sections.report).at({ employee: 0, wanted: 1 }[a] ?? -1);
     return make({}).at(mode === 'opening' ? 0 : -1);
   };
   const found = one() ?? { bg: '#222', fg: '#fff', cls: '', section: '', html: '<h2 class="head" data-t="0"></h2>', texts: ['No scene yet'] };
@@ -55,6 +58,6 @@ function wanted(tone) {
 await Promise.allSettled(['400 1em Anton', '400 1em "Covered By Your Grace"', '850 1em "Roboto Serif Variable"', '700 1em "Libre Franklin Variable"']
   .map(font => document.fonts.load(font)));
 
-start({ makeScreens: wanted });
+start({ makeScreens: wanted, lang });
 document.querySelector(`.pick.${query.get('tone') === 'hevy' ? 'hevy' : 'light'}`).click();
 for (const half of document.querySelectorAll('.half')) half.remove();

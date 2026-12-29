@@ -3,6 +3,12 @@ import { start } from './player.js';
 import { sample } from './sample.js';
 import { makeScreens } from './screens.js';
 
+// Browsers can block localStorage; the language is then guessed again next time.
+const stored = {
+  get: key => { try { return localStorage.getItem(key); } catch { return null; } },
+  set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* not saved */ } }
+};
+
 const now = new Date();
 const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
 const edition = { ...buildEdition({ ...sample(now), now, timeZone }), sample: true };
@@ -13,4 +19,9 @@ await Promise.allSettled(['400 1em Anton', '400 1em "Covered By Your Grace"', '8
 
 // Only for exercises whose weights do not tell their unit.
 const unit = navigator.language === 'en-US' ? 'lb' : 'kg';
-start({ makeScreens: tone => makeScreens(edition, tone, unit) });
+const saved = stored.get('lang');
+start({
+  makeScreens: (tone, lang) => makeScreens(edition, tone, unit, lang),
+  lang: ['en', 'es'].includes(saved) ? saved : navigator.language.startsWith('es') ? 'es' : 'en',
+  setLang: lang => stored.set('lang', lang)
+});

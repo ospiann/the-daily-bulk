@@ -397,34 +397,42 @@ function cousinText({ exercise, cousin, days, sessions }, tone) {
 
 const LEAKED = "LEAKED: the messages they didn't want you to read";
 
-// Placeholder values for an absence of `days` days.
-function timeAway(days) {
-  const months = Math.max(6, Math.floor(days / 30.4375));
-  const years = Math.max(1, Math.floor(days / 365.25));
-  const span = `${words(years)} ${noun(years, 'year')}`;
-  return { days, Six: Words(months), OneYear: cap(span), aYear: years === 1 ? 'a year' : span };
+// The Ex Files in any language: each copy brings its own lines and words.
+export function exTextWith({ QUESTIONS, ANSWERS, MESSAGES, LEAKED, cousinText, opensUp, tellsTime, timeWords }) {
+  // Placeholder values for an absence of `days` days.
+  const timeAway = days => timeWords(days, Math.max(6, Math.floor(days / 30.4375)), Math.max(1, Math.floor(days / 365.25)));
+
+  return (item, tone) => {
+    if (item.kind === 'cousin') return cousinText(item, tone);
+    const { exercise, character, moment, days, byReps, sameLoad, kind } = item;
+    const back = kind === 'back';
+
+    if (tone === 'light') {
+      const key = back ? 'back' : moment;
+      return { intro: opensUp(exercise.title), question: QUESTIONS[key](timeAway(days)), answer: ANSWERS[character][key] };
+    }
+
+    const reached = MOMENTS.filter(m => m <= moment);
+    const messages = reached.map(m => {
+      const text = day => MESSAGES[character][m]({ ...timeAway(day), byReps, title: exercise.title });
+      // The current message tells the real months or years, so its day separator has to agree.
+      const real = !back && m === moment && tellsTime.test(text(m));
+      return { day: real ? days : m, text: text(real ? days : m) };
+    });
+    if (back) messages.push({ day: days, text: MESSAGES[character].back({ byReps, sameLoad }) });
+    return { intro: LEAKED, messages: messages.slice(-3) };
+  };
 }
 
-export function exText(item, tone) {
-  if (item.kind === 'cousin') return cousinText(item, tone);
-  const { exercise, character, moment, days, byReps, sameLoad, kind } = item;
-  const back = kind === 'back';
-
-  if (tone === 'light') {
-    const key = back ? 'back' : moment;
-    return { intro: `${exercise.title} opens up`, question: QUESTIONS[key](timeAway(days)), answer: ANSWERS[character][key] };
+export const exText = exTextWith({
+  QUESTIONS, ANSWERS, MESSAGES, LEAKED, cousinText,
+  opensUp: title => `${title} opens up`,
+  tellsTime: /months|year/i,
+  timeWords: (days, months, years) => {
+    const span = `${words(years)} ${noun(years, 'year')}`;
+    return { days, Six: Words(months), OneYear: cap(span), aYear: years === 1 ? 'a year' : span };
   }
-
-  const reached = MOMENTS.filter(m => m <= moment);
-  const messages = reached.map(m => {
-    const text = day => MESSAGES[character][m]({ ...timeAway(day), byReps, title: exercise.title });
-    // The current message tells the real months or years, so its day separator has to agree.
-    const real = !back && m === moment && /months|year/i.test(text(m));
-    return { day: real ? days : m, text: text(real ? days : m) };
-  });
-  if (back) messages.push({ day: days, text: MESSAGES[character].back({ byReps, sameLoad }) });
-  return { intro: LEAKED, messages: messages.slice(-3) };
-}
+});
 
 export function openingText(workouts, tone) {
   const line = tone === 'light' ? 'Full coverage starts now.'
@@ -435,3 +443,26 @@ export function openingText(workouts, tone) {
 export const CORRECTION = 'Correction: legs were reported missing last week. They have been found.';
 export const QUIET_DAYS = "Quiet days at the gym. The newsroom will be here when you're back.";
 export const NEW_ACCOUNT = 'Our reporters just got here. Log a few more workouts.';
+
+const dates = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+// Fixed text of the screens and the player. Same keys as UI in texts-es.js.
+export const UI = {
+  sections: { news: 'Barbell Wire', records: 'PR & Prejudice', exes: 'The Ex Files', report: 'Rep Report' },
+  weekDates: (start, end) => dates.formatRange(start, end).replace(/(\d+)\s–\s(\d+,)/, '$1–$2'),
+  days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+  sample: 'Sample edition', weekly: 'Weekly edition',
+  yourWeek: 'Your week in training', trained: 'trained',
+  week: 'Week', weekNumber: n => `week ${n}`, weeks: n => count(n, 'week'), sets: n => count(n, 'set'),
+  warmup: 'Warm-up', workout: 'Workout', thisWeek: 'This week', usual: 'Usual',
+  legDay: 'Leg day', missing: 'Missing',
+  exclusive: 'Exclusive interview.', backAfter: n => `Back after ${n} days`,
+  notTrained: n => `Not trained in ${n} days`, lastTrained: n => `Last trained ${n} days ago`, day: n => `Day ${n}`,
+  report: { workouts: n => noun(n, 'Workout'), sets: n => noun(n, 'Set'), tonnes: n => noun(n, 'Tonne') },
+  employee: 'Employee of the Week', mostWanted: 'Most Wanted',
+  next: 'Next edition: Monday', tones: { light: 'Light Roast', hevy: 'Hevy Roast' }, readAs: name => `Read it as ${name}`, replay: 'Replay',
+  madeUp: 'Sample edition with made-up data.',
+  legal: 'Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.',
+  pick: 'Pick your edition', light: 'Serious sports coverage of your week.', hevy: 'Same week. Angrier journalist.',
+  open: 'Open', hold: 'Hold to open', pause: 'Pause', play: 'Play', nav: 'Sections'
+};

@@ -1,10 +1,12 @@
+import { UI as EN } from '../engine/texts.js';
+import { UI as ES } from '../engine/texts-es.js';
 import { play } from './motion.js';
 
 const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-let makeScreens;
+let makeScreens, lang, setLang, ui;
 let screens = [], at = -1, tone, screen, timer, motion;
 let paused = false, held = false, down = null;
 
@@ -61,13 +63,18 @@ function run() {
 // ---- picking an edition ----
 
 function choose() {
+  ui = lang === 'es' ? ES : EN;
+  document.documentElement.lang = lang;
+  $('.nav').setAttribute('aria-label', ui.nav);
+  sync();
   stage.classList.add('choosing');
   screen = document.createElement('section');
   screen.className = 'screen picks';
-  const half = (id, name, line) => `<button class="pick ${id}" data-pick="${id}"><span><b class="head">${name}</b>${line}<small>${calm.matches ? 'Open' : 'Hold to open'}</small></span></button>`;
-  screen.innerHTML = half('light', 'Light Roast', 'Serious sports coverage of your week.')
-    + '<h1 class="title"><b>The Daily Bulk</b>Pick your edition</h1>'
-    + half('hevy', 'Hevy Roast', 'Same week. Angrier journalist.');
+  const half = (id, name, line) => `<button class="pick ${id}" data-pick="${id}"><span><b class="head">${name}</b>${line}<small>${calm.matches ? ui.open : ui.hold}</small></span></button>`;
+  screen.innerHTML = half('light', ui.tones.light, ui.light)
+    + `<h1 class="title"><b>The Daily Bulk</b>${ui.pick}</h1>`
+    + half('hevy', ui.tones.hevy, ui.hevy)
+    + `<div class="langs" role="group" aria-label="Language / Idioma">${[['en', 'English'], ['es', 'Español']].map(([id, name]) => `<button lang="${id}" data-lang="${id}" aria-pressed="${id === lang}">${name}</button>`).join('')}</div>`;
   split(0);
   stage.prepend(screen);
 }
@@ -100,8 +107,8 @@ function hold(next) {
 function pick(next) {
   const old = screen;
   tone = next;
-  screens = makeScreens(tone);
-  $('.tone').textContent = tone === 'light' ? 'Light Roast' : 'Hevy Roast';
+  screens = makeScreens(tone, lang);
+  $('.tone').textContent = ui.tones[tone];
   $('.bars').innerHTML = screens.map(() => '<i></i>').join('');
   $('.nav').replaceChildren(...[...new Set(screens.map(s => s.section).filter(Boolean))].map(section => {
     const button = document.createElement('button');
@@ -135,7 +142,7 @@ function sync() {
   stage.classList.toggle('paused', paused || held);
   motion?.paused(paused || held);
   $('#pause').innerHTML = `<svg viewBox="0 0 18 18" aria-hidden="true"><path d="${paused ? icons.play : icons.pause}"/></svg>`;
-  $('#pause').setAttribute('aria-label', paused ? 'Play' : 'Pause');
+  $('#pause').setAttribute('aria-label', paused ? ui.play : ui.pause);
 }
 
 const choosing = () => at < 0 && !calm.matches && stage.classList.contains('choosing') && Math.abs(grip) < 1;
@@ -144,9 +151,15 @@ const sideOf = e => ({ light: 1, hevy: -1 })[e.target.closest?.('.pick')?.datase
 function listen() {
   $('#pause').onclick = () => { paused = !paused; sync(); };
   stage.addEventListener('click', e => {
-    const b = e.target.closest('[data-pick],[data-go]');
+    const b = e.target.closest('[data-pick],[data-go],[data-lang]');
     if (!b) return;
-    if (b.dataset.go) show(+b.dataset.go);
+    if (b.dataset.lang) {
+      lang = b.dataset.lang;
+      setLang(lang);
+      screen.remove();
+      choose();
+      screen.querySelector(`[data-lang="${lang}"]`).focus();
+    } else if (b.dataset.go) show(+b.dataset.go);
     // While picking, a mouse or finger has to hold; a click without them comes from a screen reader.
     else if (at >= 0 || calm.matches || !e.detail) pick(b.dataset.pick);
   });
@@ -180,8 +193,7 @@ function listen() {
 }
 
 export function start(options) {
-  ({ makeScreens } = options);
+  ({ makeScreens, lang = 'en', setLang = () => {} } = options);
   listen();
-  sync();
   choose();
 }

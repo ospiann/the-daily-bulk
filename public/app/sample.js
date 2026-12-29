@@ -1,28 +1,28 @@
 // Made-up training history for the "Sample edition". Every date hangs from `now`.
 
-// key: [title, muscle, equipment, top kg (0 = bodyweight), kg step, reps]
+// key: [Hevy's template id, title, muscle, equipment, top kg (0 = bodyweight), kg step, reps]
 const EXERCISES = {
-  bench: ['Bench Press (Barbell)', 'chest', 'barbell', 60, 2.5, 8],
-  incline: ['Incline Bench Press (Dumbbell)', 'chest', 'dumbbell', 24, 2, 10],
-  pushdown: ['Triceps Pushdown (Cable)', 'triceps', 'machine', 30, 2.5, 12],
-  lateral: ['Lateral Raise (Dumbbell)', 'shoulders', 'dumbbell', 10, 1, 15],
-  curl: ['Bicep Curl (Dumbbell)', 'biceps', 'dumbbell', 14, 1, 10],
-  hammer: ['Hammer Curl (Dumbbell)', 'biceps', 'dumbbell', 16, 1, 11],
-  squat: ['Squat (Barbell)', 'quadriceps', 'barbell', 90, 5, 6],
-  rdl: ['Romanian Deadlift (Barbell)', 'hamstrings', 'barbell', 80, 5, 9],
-  extension: ['Leg Extension (Machine)', 'quadriceps', 'machine', 55, 5, 12],
-  calf: ['Standing Calf Raise (Machine)', 'calves', 'machine', 70, 5, 15],
-  hanging: ['Hanging Leg Raise', 'abdominals', 'none', 0, 0, 14],
-  press: ['Overhead Press (Barbell)', 'shoulders', 'barbell', 40, 2.5, 7],
-  pulldown: ['Lat Pulldown (Cable)', 'lats', 'machine', 55, 5, 10],
-  row: ['Seated Cable Row - V Grip (Cable)', 'upper_back', 'machine', 60, 5, 11],
-  facepull: ['Face Pull (Cable)', 'shoulders', 'machine', 25, 2.5, 15],
-  fly: ['Chest Fly (Machine)', 'chest', 'machine', 45, 5, 12],
-  skull: ['Skullcrusher (Barbell)', 'triceps', 'barbell', 25, 2.5, 10],
-  deadlift: ['Deadlift (Barbell)', 'glutes', 'barbell', 110, 5, 5],
-  legpress: ['Leg Press (Machine)', 'quadriceps', 'machine', 160, 10, 10],
-  legcurl: ['Lying Leg Curl (Machine)', 'hamstrings', 'machine', 40, 5, 12],
-  barrow: ['Bent Over Row (Barbell)', 'upper_back', 'barbell', 60, 2.5, 8]
+  bench: ['79D0BB3A', 'Bench Press (Barbell)', 'chest', 'barbell', 60, 2.5, 8],
+  incline: ['07B38369', 'Incline Bench Press (Dumbbell)', 'chest', 'dumbbell', 24, 2, 10],
+  pushdown: ['93A552C6', 'Triceps Pushdown (Cable)', 'triceps', 'machine', 30, 2.5, 12],
+  lateral: ['422B08F1', 'Lateral Raise (Dumbbell)', 'shoulders', 'dumbbell', 10, 1, 15],
+  curl: ['37FCC2BB', 'Bicep Curl (Dumbbell)', 'biceps', 'dumbbell', 14, 1, 10],
+  hammer: ['7E3BC8B6', 'Hammer Curl (Dumbbell)', 'biceps', 'dumbbell', 16, 1, 11],
+  squat: ['D04AC939', 'Squat (Barbell)', 'quadriceps', 'barbell', 90, 5, 6],
+  rdl: ['2B4B7310', 'Romanian Deadlift (Barbell)', 'hamstrings', 'barbell', 80, 5, 9],
+  extension: ['75A4F6C4', 'Leg Extension (Machine)', 'quadriceps', 'machine', 55, 5, 12],
+  calf: ['E05C2C38', 'Standing Calf Raise (Machine)', 'calves', 'machine', 70, 5, 15],
+  hanging: ['F8356514', 'Hanging Leg Raise', 'abdominals', 'none', 0, 0, 14],
+  press: ['7B8D84E8', 'Overhead Press (Barbell)', 'shoulders', 'barbell', 40, 2.5, 7],
+  pulldown: ['6A6C31A5', 'Lat Pulldown (Cable)', 'lats', 'machine', 55, 5, 10],
+  row: ['0393F233', 'Seated Cable Row - V Grip (Cable)', 'upper_back', 'machine', 60, 5, 11],
+  facepull: ['BE640BA0', 'Face Pull (Cable)', 'shoulders', 'machine', 25, 2.5, 15],
+  fly: ['78683336', 'Chest Fly (Machine)', 'chest', 'machine', 45, 5, 12],
+  skull: ['875F585F', 'Skullcrusher (Barbell)', 'triceps', 'barbell', 25, 2.5, 10],
+  deadlift: ['C6272009', 'Deadlift (Barbell)', 'glutes', 'barbell', 110, 5, 5],
+  legpress: ['C7973E0E', 'Leg Press (Machine)', 'quadriceps', 'machine', 160, 10, 10],
+  legcurl: ['B8127AD1', 'Lying Leg Curl (Machine)', 'hamstrings', 'machine', 40, 5, 12],
+  barrow: ['55E6546F', 'Bent Over Row (Barbell)', 'upper_back', 'barbell', 60, 2.5, 8]
 };
 
 // Weeks count back from the edition's week (0): 12 weeks of history before it.
@@ -52,12 +52,12 @@ const START_JITTER = [0, 14, -9, 23, 6];
 const LENGTH_JITTER = [0, 7, -4, 11, 3];
 
 const template = key => {
-  const [title, primary_muscle_group, equipment] = EXERCISES[key];
-  return { id: `sample-${key}`, title, primary_muscle_group, equipment, type: equipment === 'none' ? 'reps_only' : 'weight_reps' };
+  const [id, title, primary_muscle_group, equipment] = EXERCISES[key];
+  return { id, title, primary_muscle_group, equipment, type: equipment === 'none' ? 'reps_only' : 'weight_reps' };
 };
 
 function exercise({ key, sets, warmups = 0 }, index, order) {
-  const [title, , , top, step, reps] = EXERCISES[key];
+  const [id, title, , , top, step, reps] = EXERCISES[key];
   // Loads rotate through three steps, so no weight repeats two weeks in a row.
   const weight = key === 'bench' ? BENCH[index] : top - step * ((index + order) % 3);
   const best = key === 'bench' ? BENCH_REPS[index] : reps + (index + order) % 2;
@@ -69,7 +69,7 @@ function exercise({ key, sets, warmups = 0 }, index, order) {
   }));
   const warm = Array.from({ length: warmups }, (_, i) =>
     ({ type: 'warmup', weight_kg: Math.round(weight * (0.4 + 0.25 * i) / 2.5) * 2.5, reps: 10 - 4 * i, rpe: null }));
-  return { title, exercise_template_id: `sample-${key}`, superset_id: null, sets: [...warm, ...working] };
+  return { title, exercise_template_id: id, superset_id: null, sets: [...warm, ...working] };
 }
 
 export function sample(now = new Date()) {

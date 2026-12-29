@@ -11,9 +11,9 @@ const HOSTILE = '<img src=x onerror=alert(1)>';
 const tones = ['light', 'hevy'];
 const hostile = item => ({
   ...item,
-  ...(item.exercise && { exercise: { ...item.exercise, title: HOSTILE } }),
-  ...(item.exercises && { exercises: item.exercises.map(e => ({ ...e, title: HOSTILE })) }),
-  ...(item.cousin && { cousin: { ...item.cousin, title: HOSTILE } })
+  ...(item.exercise && { exercise: { ...item.exercise, id: 'custom', title: HOSTILE } }),
+  ...(item.exercises && { exercises: item.exercises.map(e => ({ ...e, id: 'custom', title: HOSTILE })) }),
+  ...(item.cousin && { cousin: { ...item.cousin, id: 'custom', title: HOSTILE } })
 });
 
 function check(screens, label) {
