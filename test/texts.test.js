@@ -367,7 +367,7 @@ test('opening and fixed strings', () => {
   assert.deepEqual(openingText(4, 'light'), { count: '4 workouts', line: 'Full coverage starts now.' });
   assert.deepEqual(openingText(4, 'hevy'), { count: '4 workouts', line: 'I was there for all four.' });
   assert.deepEqual(openingText(1, 'hevy'), { count: '1 workout', line: 'I was there for it.' });
-  assert.equal(CORRECTION, 'Correction: last week we reported legs missing. They have been found.');
+  assert.equal(CORRECTION, 'Correction: legs were reported missing last week. They have been found.');
   assert.equal(QUIET_DAYS, "Quiet days at the gym. The newsroom will be here when you're back.");
   assert.equal(NEW_ACCOUNT, 'Our reporters just got here. Log a few more workouts.');
 });

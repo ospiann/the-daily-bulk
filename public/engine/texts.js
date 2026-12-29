@@ -431,6 +431,6 @@ export function openingText(workouts, tone) {
   return { count: count(workouts, 'workout'), line };
 }
 
-export const CORRECTION = 'Correction: last week we reported legs missing. They have been found.';
+export const CORRECTION = 'Correction: legs were reported missing last week. They have been found.';
 export const QUIET_DAYS = "Quiet days at the gym. The newsroom will be here when you're back.";
 export const NEW_ACCOUNT = 'Our reporters just got here. Log a few more workouts.';
