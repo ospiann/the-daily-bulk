@@ -2,31 +2,100 @@
 // The HTML already holds the finished look, so without GSAP or with reduced motion nothing is missing.
 
 const span = (text, cls = '') => Object.assign(document.createElement('span'), { textContent: text, className: cls });
+const mix = (a, b, amount) => a + (b - a) * amount;
 
-// One value leaves and the next one takes its place; numbers going up come from below.
-function swap(tl, out, into, at, secs, up = 1, vars = {}) {
-  tl.to(out, { yPercent: -45 * up, autoAlpha: 0, duration: secs * .6, ease: 'none' }, at)
-    .fromTo(into, { yPercent: 55 * up, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: secs, ease: 'power1.out', ...vars }, at);
+const TURN = .2; // a digit never takes longer than this to turn
+
+// The second in which a counter reaches each number from 1 to `steps`: quick at first, slower near the end.
+export function arrivals(steps, secs) {
+  const power = steps < 12 ? 1.5 : 3;
+  return Array.from({ length: steps }, (_, i) => secs * (1 - (1 - (i + 1) / steps) ** (1 / power)));
 }
 
-function passing(number, values) {
-  const spans = values.map(value => span(value, 'passing'));
-  for (const s of spans) s.ariaHidden = 'true';
-  number.append(...spans);
-  return spans;
+// What the counter shows at second `t`: how many turns are done, how much of the next one, and turns per second.
+export function turning(times, t) {
+  const done = times.findLastIndex(time => time <= t) + 1;
+  if (done === times.length) return { done, part: 0, speed: 0 };
+  const gap = times[done] - (times[done - 1] ?? 0), turn = Math.min(TURN, gap);
+  return { done, part: Math.max(0, 1 - (times[done] - t) / turn), speed: 1 / gap };
 }
 
+// What one digit of the odometer shows between `n` and `n + 1`. `place` is 0 for the last digit;
+// empty means that the number is not that long yet.
+export function wheel(n, place, places) {
+  const digit = value => value >= 10 ** place || (value >= 0 && place <= places) ? String(Math.floor(value / 10 ** place) % 10) : '';
+  const now = digit(n), next = digit(n + 1);
+  return { now, next, moves: now !== next };
+}
+
+// An odometer on top of the real number, one wheel per digit. It returns the function that draws it.
+function odometer(number, longest = number.textContent) {
+  const real = span(number.textContent), window = span('', 'reel'), probe = span('', 'probe');
+  window.ariaHidden = 'true';
+  number.replaceChildren(real, window);
+
+  // Widths in em, measured large so rounding does not show
+  number.append(probe);
+  const width = { '': 0 };
+  for (const c of '0123456789.') { probe.textContent = c; width[c] = probe.offsetWidth / 1000; }
+  probe.remove();
+
+  const places = (longest.split('.')[1] ?? '').length;
+  const wheels = Array.from({ length: longest.replace('.', '').length }, (_, place) => {
+    const box = span('', 'wheel'), now = span(''), next = span('');
+    box.append(now, next);
+    return { place, box, now, next };
+  }).reverse();
+  const point = places ? span('.', 'wheel') : null;
+  window.append(...wheels.map(w => w.box), ...(point ? [point] : []));
+
+  return (n, part = 0, speed = 0) => {
+    const turns = wheels.map(({ place }) => {
+      const turn = wheel(n, place, places);
+      const moved = turn.moves ? part : 0;
+      return { ...turn, moved, size: mix(width[turn.now], width[turn.next], turn.moves ? Math.min(1, part) : 0) };
+    });
+    let x = -(turns.reduce((sum, turn) => sum + turn.size, 0) + (point ? width['.'] : 0)) / 2;
+    turns.forEach(({ now, next, moves, moved, size }, i) => {
+      const w = wheels[i];
+      w.now.textContent = now;
+      w.next.textContent = moves ? next : '';
+      w.now.style.transform = `translateY(${-100 * moved}%)`;
+      w.next.style.transform = `translateY(${100 * (1 - moved)}%)`;
+      w.box.style.transform = `translateX(${x + size / 2}em)`;
+      // Blur only what is too fast to read; a slow number has to be sharp.
+      w.box.className = 'wheel' + (!moved || speed < 14 ? '' : speed < 40 ? ' fast' : ' faster');
+      x += size;
+      if (point && w.place === places) {
+        point.style.transform = `translateX(${x + width['.'] / 2}em)`;
+        x += width['.'];
+      }
+    });
+  };
+}
+
+const whole = text => Math.round(text.replace('.', ''));
+const showReal = (number, yes) => number.classList.toggle('counting', !yes);
+
+// From nothing to 0, and from there through every number up to the real one.
 function countUp(tl, number) {
-  const digits = [...number.textContent].map(c => span(c));
-  number.replaceChildren(...digits);
-  const values = passing(number, number.dataset.count.split(',').filter(Boolean));
-  // Blur only where it is fast; a slow number has to be sharp.
-  values.slice(0, Math.floor(values.length / 2)).forEach(value => value.classList.add('fast'));
-  const start = +number.dataset.at, secs = +number.dataset.secs;
-  // Quick at first and slower near the end
-  const when = i => start + secs * (i / (values.length || 1)) ** 1.5;
-  values.forEach((value, i) => swap(tl, values[i - 1] ?? [], value, when(i), Math.min(.2, when(i + 1) - when(i))));
-  swap(tl, values.at(-1) ?? [], digits, start + secs, .2, 1, { duration: .5, ease: 'back.out(2)', stagger: .05 });
+  const steps = whole(number.textContent), start = +number.dataset.at, enter = .15;
+  const draw = odometer(number);
+  const times = [enter, ...arrivals(steps, +number.dataset.secs).map(time => time + enter)];
+  const end = times.at(-1), settle = .25, pop = gsap.parseEase('back.out(2.2)');
+  const last = Math.min(TURN, end - (times.at(-2) ?? 0));
+  const clock = { t: 0 };
+  const frame = () => {
+    // The last digit goes a little too far and comes back, so the number lands.
+    if (clock.t > end - last) draw(steps - 1, pop(Math.min(1, (clock.t - end + last) / (last + settle))));
+    else {
+      const { done, part, speed } = turning(times, clock.t);
+      draw(done - 1, part, speed);
+    }
+    showReal(number, clock.t >= end + settle);
+  };
+  frame();
+  tl.to(clock, { t: end + settle, duration: end + settle, ease: 'none', onUpdate: frame }, start);
 }
 
 const land = (tl, step, at) => tl
@@ -34,34 +103,46 @@ const land = (tl, step, at) => tl
   .to(step, { yPercent: -3, duration: .07, ease: 'power1.out', yoyo: true, repeat: 1 }, at + .24);
 
 function podium(tl, track) {
-  const steps = [...track.children], last = steps.at(-1);
+  const steps = [...track.children], last = steps.pop();
   for (const step of steps) {
     tl.set(step, { yPercent: -150, immediateRender: true }, 0);
     land(tl, step, +step.dataset.at);
   }
-  if (steps.length > 5) {
-    tl.fromTo(track, { x: steps.at(-5).offsetLeft }, { x: 0, duration: +track.dataset.secs, ease: 'sine.inOut' }, +track.dataset.at);
-  }
+  // Where the camera starts: weeks 1 to 5 in view, or 1 to 4 if there are only 5 (`steps` no longer has the last one).
+  // A bit more than a gap further, so not even the edge of the next week shows.
+  const gap = steps[1].offsetLeft - steps[0].offsetWidth;
+  const hidden = steps.at(steps.length > 4 ? -4 : 1).offsetLeft + gap * 1.4;
+  tl.fromTo(track, { x: hidden }, { x: 0, duration: +track.dataset.secs, ease: 'sine.inOut' }, +track.dataset.at);
 
-  // Up, shaking more and more; then back to where it was, with the same number.
-  const start = +track.dataset.try, climb = 1.3, fall = start + climb + .2;
-  tl.to(last, { yPercent: -20, duration: climb, ease: 'power1.inOut' }, start)
-    .fromTo(last, { xPercent: -3, rotation: -1 }, { xPercent: 4, rotation: 2.5, duration: .09, ease: 'sine.inOut', yoyo: true, repeat: 15, immediateRender: false }, start);
+  // The last week never waits for its turn: the camera finds it already trying to go up.
+  // It gains and loses ground, shaking, and then falls to the same number.
+  const start = +track.dataset.try, fall = +track.dataset.fall, climb = fall - start;
+  tl.to(last, { keyframes: { yPercent: [0, -9, -6, -15, -11, -21], easeEach: 'sine.inOut' }, duration: climb }, start)
+    .fromTo(last, { xPercent: -3, rotation: -1 }, { xPercent: 4, rotation: 2.5, duration: .09, ease: 'sine.inOut', yoyo: true, repeat: Math.floor(climb / .09) - 1, immediateRender: false }, start);
   land(tl, last, fall);
 
-  const number = last.querySelector('.number'), real = span(number.textContent);
-  number.replaceChildren(real);
-  const higher = passing(number, track.dataset.higher.split(','));
-  const beat = climb / higher.length;
-  higher.forEach((value, i) => swap(tl, higher[i - 1] ?? real, value, start + i * beat, Math.min(.18, beat)));
-  swap(tl, higher.at(-1), real, fall, .24, -1, { ease: 'back.out(2)', duration: .4, immediateRender: false });
+  const number = last.querySelector('.number'), { top } = track.dataset;
+  const from = whole(number.textContent), rise = whole(top) - from;
+  const draw = odometer(number, top), times = arrivals(rise, climb - .15), up = { t: 0 }, down = { n: rise };
+  tl.to(up, {
+    t: climb, duration: climb, ease: 'none', onUpdate() {
+      const { done, part, speed } = turning(times, up.t);
+      draw(from + done, part, speed);
+      showReal(number, false);
+    }
+  }, start).to(down, {
+    n: 0, duration: .3, ease: 'power2.in', onUpdate() {
+      const n = Math.floor(down.n);
+      draw(from + n, down.n - n, rise / .3);
+      showReal(number, !down.n);
+    }
+  }, fall);
 }
 
 export function play(screen) {
-  const { gsap } = window;
-  if (!gsap) return null;
+  if (!window.gsap) return null;
   const tl = gsap.timeline();
-  for (const number of screen.querySelectorAll('[data-count]')) countUp(tl, number);
+  for (const number of screen.querySelectorAll('[data-secs].number')) countUp(tl, number);
   const track = screen.querySelector('.track');
   if (track) podium(tl, track);
   return tl;

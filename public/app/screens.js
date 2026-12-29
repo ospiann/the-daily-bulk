@@ -1,4 +1,5 @@
 import { RECORDS } from '../engine/news.js';
+import { musclePhoto } from './muscles.js';
 import { CORRECTION, cap, count, employeeText, exText, formatWeight, muscleName, newsText, noun, openingText, roundTonnes, wantedText } from '../engine/texts.js';
 
 const QUIET = 4; // seconds left still after the last thing lands, to read and take a screenshot
@@ -70,21 +71,22 @@ function cover(edition, item, tone, unit) {
 
 // ---- moving numbers, played by motion.js ----
 
-// From 0 to the real number, always going up and never past it.
-export function countUp(value, most = 7) {
-  const places = (String(value).split('.')[1] ?? '').length;
-  if (!places && value <= most) return Array.from({ length: +value + 1 }, (_, i) => String(i));
-  return [...new Set(Array.from({ length: most + 1 }, (_, i) => (value * (1 - (1 - i / most) ** 2)).toFixed(places)))];
-}
-
+// It counts from 0 up to the number that is already in the page.
 const number = (value, start, secs) =>
-  `<span class="number" role="img" aria-label="${value}" data-count="${countUp(value).slice(0, -1)}" data-at="${start}" data-secs="${secs}">${value}</span>`;
+  `<span class="number" role="img" aria-label="${value}" data-at="${start}" data-secs="${secs}">${value}</span>`;
 
-// Scoreboard plates that flip up to the number: the new top half shows, the new bottom half falls.
-const FLIP = .16;
-function flaps(value, start) {
-  return `<span class="flaps" role="img" aria-label="${value}">${countUp(value, 7).map((n, i) =>
-    `<span class="up${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span><span class="down${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span>`).join('')}</span>`;
+// Scoreboard: each digit has its own plate, and it flips only when that digit changes.
+// The new top half shows, the new bottom half falls.
+export function flaps(value, start) {
+  const flip = Math.min(.16, 1.3 / value), all = Array.from({ length: value + 1 }, (_, n) => n);
+  const plates = [...String(value)].map((_, i, { length }) => {
+    const size = 10 ** (length - 1 - i);
+    return all.filter(n => n % size === 0).map(n => {
+      const on = n ? ' on' : '', style = `${at(start + n * flip)};--t:${flip.toFixed(3)}s`, digit = n >= size || size === 1 ? n / size % 10 : '';
+      return `<span class="up${on}" style="${style}">${digit}</span><span class="down${on}" style="${style}">${digit}</span>`;
+    }).join('');
+  });
+  return `<span class="flaps${plates.length > 1 ? ' many' : ''}" role="img" aria-label="${value}">${plates.map(plate => `<span>${plate}</span>`).join('')}</span>`;
 }
 
 // ---- news ----
@@ -163,46 +165,72 @@ function scoreScene(item, tone, unit, before) {
 const climbed = weeks => weeks <= 20 ? Array.from({ length: weeks }, (_, i) => i + 1)
   : [1, 2, 3, 4, 5, 6, 7, 8, null, ...Array.from({ length: 11 }, (_, i) => weeks - 10 + i)];
 
-// Weeks drop one by one. After the fifth the camera follows them, so the last 5 stay on screen.
-// Then the last plate tries to go up, and its number with it.
+// A camera with the curve of `sine.inOut`: the second in which it has gone through `part` of the way.
+const passes = (start, secs, part) => start + secs * Math.acos(1 - 2 * part) / Math.PI;
+
+// Weeks drop one by one while the camera follows them, so the last 5 stay on screen.
+// When it gets to the last one, that week is already trying to go up, and its number with it.
 function podium(item, unit) {
   const { headline, punch } = newsText(item, 'light', unit);
   const { title, equipment } = item.exercise;
   const [value, measure] = loadOf(item, unit).split(' ');
-  const weeks = climbed(item.weeks), extra = weeks.length - 5;
-  const pan = 1.4, panSecs = .5 + extra * .14;
-  // Same curve as the camera (sine.inOut): a week lands when its place is in view.
-  const drop = i => i < 5 ? .5 + i * .16 : pan + panSecs * Math.acos(1 - 2 * (i - 4) / extra) / Math.PI - .35;
-  const attempt = drop(weeks.length - 1) + .8, fallen = attempt + 2;
-  const higher = Array.from({ length: item.byReps ? 2 : 5 }, (_, i) => Number((+value + i + 1).toFixed(2)));
+  const weeks = climbed(item.weeks), extra = Math.max(1, weeks.length - 5), seen = weeks.length - extra;
+  const pan = 1.3, panSecs = .7 + extra * .14;
+  const drop = i => i < seen ? .5 + i * .16 : passes(pan, panSecs, (i - seen + 1) / extra) - .35;
+  const attempt = passes(pan, panSecs, (extra - 1) / extra) - .3, fall = pan + panSecs + 1.3;
+  const top = (+value + (item.byReps ? 2 : 5)).toFixed((value.split('.')[1] ?? '').length);
   const step = (week, i) => week === null ? `<div class="step skip" data-at="${drop(i)}">…</div>`
     : `<div class="step" data-at="${drop(i)}"><div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}"><span class="number">${value}</span><small>${measure}</small></div><div class="block">Week<b>${week}</b></div></div>`;
-  return screen({ section: sectionOf(item.id), secs: fallen + 1.6 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
+  return screen({ section: sectionOf(item.id), secs: fall + 1.6 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
     <div class="banner" ${t(title)}></div>
-    <div class="steps"><div class="track" data-at="${pan}" data-secs="${panSecs}" data-try="${attempt}" data-higher="${higher}">${weeks.map(step).join('')}</div></div>
-    <h2 class="head stamp" style="${at(fallen)}" ${t(headline)}></h2>
-    <p class="punch rise" style="${at(fallen + 1.6)}" ${t(punch)}></p>`);
+    <div class="steps"><div class="track" data-at="${pan}" data-secs="${panSecs}" data-try="${attempt}" data-fall="${fall}" data-top="${top}">${weeks.map(step).join('')}</div></div>
+    <h2 class="head stamp" style="${at(fall + .1)}" ${t(headline)}></h2>
+    <p class="punch rise" style="${at(fall + 1.6)}" ${t(punch)}></p>`);
 }
 
 const loadOf = (item, unit) => item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
 
-// Where each clue hangs, by how many there are.
+// Where each clue hangs, by how many there are: rows of 3 and 2, 36 units apart.
 const SPOTS = {
   3: [[0, 3, -4], [29.5, 0, 3], [59, 5, -3]],
   4: [[11, 3, -4], [45, 0, 3], [11, 36, 4], [45, 39, -5]],
   5: [[0, 3, -4], [29.5, 0, 3], [59, 5, -3], [11, 36, 4], [45, 39, -5]]
 };
 
-// Hevy: the last weeks of the case, up to 5, tied with red string.
+// Earlier weeks repeat the last 5 spots further up, so the board always ends in the same place.
+function pinned(weeks) {
+  const n = weeks.length, spots = SPOTS[Math.min(n, 5)];
+  const pins = weeks.map((week, i) => {
+    const left = n - 1 - i, spot = n < 5 ? i : 4 - left % 5, up = Math.floor(left / 5);
+    const [x, y, r] = spots[spot];
+    return { week, x, y: y - 72 * up, r: up % 2 ? -r : r, row: Math.floor(y / 36) - 2 * up };
+  });
+  const first = pins[0].row;
+  for (const pin of pins) pin.row -= first;
+  return pins;
+}
+
+// Hevy: the weeks of the case, tied with red string. With more than 5, the string hops from one to the next
+// and the camera goes down with it, until the last 5.
 function corkboard(item, unit, title, picture, clue) {
   const { headline, punch } = newsText(item, 'hevy', unit);
-  const spots = SPOTS[Math.min(item.weeks, 5)], first = item.weeks - spots.length + 1;
-  return screen({ section: sectionOf(item.id), secs: 4 + Math.max(6.5, stay({ headline, punch })), bg: '#C08A4C', fg: '#1B1A17', cls: 'news cork' }, t => `
+  const pins = pinned(climbed(item.weeks)), down = Math.max(0, pins.at(-1).row - 1);
+  const seen = pins.filter(pin => pin.row < 2).length, pan = .5 + seen * .22, panSecs = .5 + down * .55;
+  const when = ({ row }, i) => {
+    if (row < 2) return .5 + i * .22;
+    const mates = pins.filter(pin => pin.row === row), place = i - pins.indexOf(mates[0]);
+    return passes(pan, panSecs, (row - 2 + (place + 1) / mates.length) / down);
+  };
+  const times = pins.map(when), rows = pins.length > 3 ? 62 : 32;
+  const hit = times.at(-1) + .8, joke = hit + 1.6;
+  const thread = ({ x, y }, i) => i ? `<path class="mark" style="${at(times[i] - .1)}" pathLength="1" d="M${pins[i - 1].x + 14.5} ${pins[i - 1].y + .3}L${x + 14.5} ${y + .3}"/>` : '';
+  return screen({ section: sectionOf(item.id), secs: joke + Math.max(6.5, stay({ headline, punch })), bg: '#C08A4C', fg: '#1B1A17', cls: 'news cork' }, t => `
+    <div class="cork-wall follow" style="--down:${down};--secs:${panSecs}s;${at(pan)}" aria-hidden="true"></div>
     <div class="case stamp${title.length > 18 ? ' long' : ''}" style="--d:.1s;--r:-1.5deg" ${t(title)}></div>
-    <div class="board" style="--rows:${spots.length > 3 ? 62 : 32}">${spots.map(([x, y, r], i) => `<div class="clip stamp" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(.5 + i * .22)}"><svg aria-hidden="true"><use href="#${picture}"/></svg>Week ${first + i}<br>${clue}</div>`).join('')}
-    <svg class="string" viewBox="0 0 88 ${spots.length > 3 ? 62 : 32}" preserveAspectRatio="none" aria-hidden="true"><path class="mark" style="--d:1.6s;stroke-width:.9;animation-duration:.8s" pathLength="1" d="M${spots.map(([x, y]) => `${x + 14.5} ${y + .3}`).join('L')}"/></svg></div>
-    <h2 class="head stamp" style="--d:2.4s;--r:-1deg" ${t(headline)}></h2>
-    <p class="punch stamp" style="--d:4s;--r:-2deg" ${t(punch)}></p>`);
+    <div class="board" style="--rows:${rows}"><div class="follow" style="--down:${down};--secs:${panSecs}s;${at(pan)}">${pins.map(({ week, x, y, r }, i) => `<div class="clip stamp${week ? '' : ' gap'}" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(times[i] - .15)}">${week ? `<svg aria-hidden="true"><use href="#${picture}"/></svg>Week ${week}<br>${clue}` : '…'}</div>`).join('')}
+    <svg class="string" viewBox="0 0 88 ${rows}" preserveAspectRatio="none" aria-hidden="true">${pins.map(thread).join('')}</svg></div></div>
+    <h2 class="head stamp" style="${at(hit)};--r:-1deg" ${t(headline)}></h2>
+    <p class="punch stamp" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
 }
 
 function missingPoster(item, unit) {
@@ -261,7 +289,7 @@ function reportStory({ headline, punch }, tone, before, picture) {
 }
 
 const employeeStory = (employee, tone, before) => reportStory(employeeText(employee, tone), tone, before, t => `
-    <div class="frame swing" style="--d:.2s"><svg aria-hidden="true"><use href="#trophy"/></svg><b ${t(cap(muscleName(employee.muscle)))}></b></div>`);
+    <div class="frame swing" style="--d:.2s">${musclePhoto(employee.muscle)}<b ${t(cap(muscleName(employee.muscle)))}></b></div>`);
 
 const wantedStory = (wanted, tone, before) => reportStory(wantedText(wanted, tone), tone, before, () => `
     <div class="mugshot stamp" style="--d:.2s;--r:-2deg"><svg aria-hidden="true"><use href="#${drawing(wanted.equipment)}"/></svg><b>Most Wanted</b></div>`);
@@ -276,7 +304,7 @@ function reportSummary({ workouts, sets, tonnes, employee, mostWanted, correctio
   return screen({ ...pickLook(REPORT[tone], before), section: 'Rep Report', cls: 'report', secs: correction ? 8.5 : 7.5 }, t => `
     <h2 class="head stamp" style="--d:.1s">Rep Report</h2>
     <div class="totals">${totals.map(([value, label], i) => `<div class="cut stamp" style="--r:${[-3, 2, -2][i]}deg;${at(.4 + i * .12)}"><b>${number(value, .6 + i * .12, 1.1)}</b>${label}</div>`).join('')}</div>
-    ${employee ? `<div class="cut wide stamp" style="--r:1.5deg;--d:1.9s">Employee of the Week<b ${t(cap(muscleName(employee.muscle)))}></b>${count(employee.sets, 'set')}</div>` : ''}
+    ${employee ? `<div class="cut wide wanted stamp" style="--r:1.5deg;--d:1.9s">${musclePhoto(employee.muscle)}<div>Employee of the Week<b ${t(cap(muscleName(employee.muscle)))}></b>${count(employee.sets, 'set')}</div></div>` : ''}
     ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:2.2s"><svg aria-hidden="true"><use href="#${drawing(mostWanted.equipment)}"/></svg><div>Most Wanted<b ${t(mostWanted.title)}></b></div></div>` : ''}
     ${correction ? `<p class="fix stamp" style="--r:-1deg;--d:3.2s" ${t(CORRECTION)}></p>` : ''}`);
 }

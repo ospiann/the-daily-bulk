@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { exItem, newsItem, previewEdition, CHARACTERS } from '../preview/items.js';
-import { countUp, makeScreens } from '../public/app/screens.js';
+import { arrivals, turning, wheel } from '../public/app/motion.js';
+import { musclePhoto } from '../public/app/muscles.js';
+import { flaps, makeScreens } from '../public/app/screens.js';
 import { ORDER } from '../public/engine/news.js';
 import { employeeText, variantsOf, wantedText } from '../public/engine/texts.js';
 
@@ -22,12 +24,38 @@ function check(screens, label) {
   }
 }
 
-test('numbers count from 0 up to the real one and never past it', () => {
-  for (const value of ['0', '1', '4', '8', '9', '71', '150', '8.4', '1000']) {
-    const steps = countUp(value);
-    assert.equal(steps[0], value.includes('.') ? '0.0' : '0');
-    assert.equal(steps.at(-1), value);
-    assert.ok(steps.every((n, i) => !i || +n > +steps[i - 1]), `${value}: ${steps}`);
+test('numbers go through every number, from 0 up to the real one and never past it', () => {
+  for (const steps of [0, 1, 4, 11, 12, 63, 150, 1000]) {
+    const times = [.15, ...arrivals(steps, 1.5).map(time => time + .15)], shown = [];
+    for (let t = 0; t < 2; t += .0001) {
+      const { done, part } = turning(times, t);
+      assert.ok(part >= 0 && part <= 1, `${steps} at ${t}`);
+      if (shown.at(-1) !== done - 1) shown.push(done - 1);
+    }
+    assert.deepEqual(shown, Array.from({ length: steps + 2 }, (_, i) => i - 1), String(steps));
+    assert.ok(Math.abs(times.at(-1) - (steps ? 1.65 : .15)) < 1e-9);
+  }
+});
+
+test('each wheel turns only when its digit changes', () => {
+  const row = (n, length, places = 0) => Array.from({ length }, (_, i) => wheel(n, length - 1 - i, places));
+  assert.deepEqual(row(-1, 2).map(w => w.now + '>' + w.next), ['>', '>0']);
+  assert.deepEqual(row(9, 2).map(w => w.now + '>' + w.next), ['>1', '9>0']);
+  assert.deepEqual(row(62, 2).map(w => w.moves), [false, true]);
+  assert.deepEqual(row(4, 2, 1).map(w => w.now), ['0', '4']); // 0.4
+});
+
+test('scoreboard plates flip through every number, one plate per digit', () => {
+  const plates = value => flaps(value, 0).split('<span><span').slice(1)
+    .map(plate => [...plate.matchAll(/class="up[^>]*>(\d?)</g)].map(m => m[1]).join(''));
+  assert.deepEqual(plates(7), ['01234567']);
+  assert.deepEqual(plates(12), ['1', '0123456789012']);
+});
+
+test('every muscle of Hevy has its photo', () => {
+  for (const muscle of ['abdominals', 'shoulders', 'biceps', 'triceps', 'forearms', 'quadriceps', 'hamstrings', 'calves', 'glutes',
+    'abductors', 'adductors', 'lats', 'upper_back', 'traps', 'lower_back', 'chest', 'neck']) {
+    assert.match(musclePhoto(muscle), /fill="#C8321F"/, muscle);
   }
 });
 
@@ -74,7 +102,7 @@ for (const tone of tones) {
     assert.deepEqual([...new Set(screens.map(s => s.section).filter(Boolean))].slice(-3), ['PR & Prejudice', 'The Ex Files', 'Rep Report']);
   });
 
-  test(`the podium works from 5 weeks to 2 years (${tone})`, () => {
+  test(`same weight works from 5 weeks to 2 years (${tone})`, () => {
     for (const weeks of [5, 6, 8, 20, 21, 104]) {
       const item = { ...newsItem('same-weight-8'), weeks };
       const { html, texts } = makeScreens(previewEdition({ news: [newsItem('one-set'), item] }), tone, 'kg')[2];
