@@ -94,8 +94,8 @@ const NEWS = {
       'Hice la cuenta dos veces. Me enojé las dos.']
   }],
   'many-exercises': [{
-    light: ({ count: n }) => ['Reportan que atleta le teme al compromiso', `Probó ${count(n, 'ejercicio')} en un entreno y no se quedó con ninguno.`],
-    hevy: ({ count: n }) => [`${cap(inWords(n, 'ejercicio'))}. Ninguno llegó a la segunda cita`,
+    light: ({ count: n }) => ['Reportan que atleta le teme al compromiso', `Probó ${count(n, 'ejercicio nuevo', 'ejercicios nuevos')} una sola vez y no volvió a llamarlos.`],
+    hevy: ({ count: n }) => [`${cap(inWords(n, 'ejercicio nuevo', 'ejercicios nuevos'))}. Ninguno llegó a la segunda cita`,
       `Entrevisté a los ${words(n)}. Ninguno sabía de los demás.`]
   }],
   'muscle-overload': [{

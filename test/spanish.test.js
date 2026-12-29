@@ -46,7 +46,7 @@ test('Spanish number words', () => {
   for (const [key, [alone, masculine, feminine]] of Object.entries(cases)) {
     const n = Number(key);
     if (n > 1) assert.equal(es.openingText(n, 'hevy').line, `Estuve en los ${alone}.`);
-    assert.ok(es.newsText({ id: 'many-exercises', count: n }, 'hevy').headline.startsWith(`${masculine}.`), masculine);
+    assert.ok(es.newsText({ id: 'many-exercises', count: n }, 'hevy').headline.startsWith(`${masculine} nuevo`), masculine);
     assert.equal(es.newsText({ id: 'streak', weeks: n }, 'hevy').headline, `${feminine} sin faltar`);
   }
 });

@@ -88,8 +88,8 @@ const EXACT = {
     '7 sets completed in 102 minutes. Officials remain confused | The match went to extra time. Then to more extra time.',
     '7 sets. 102 minutes. The workout has entered its third act | I did the math twice. I was angry both times.'],
   'many-exercises': [
-    'Lifter reportedly has commitment issues | Tries 13 exercises in one workout, sticks to none.',
-    'Thirteen exercises. Not one made it to a second date | I interviewed all thirteen. None knew about the others.'],
+    'Lifter reportedly has commitment issues | Tried 13 new exercises once and never called them back.',
+    'Thirteen new exercises. Not one made it to a second date | I interviewed all thirteen. None knew about the others.'],
   'muscle-overload': [
     'Upper back receives 19-set love letter in single session | Other muscle groups declined to comment.',
     '19 sets of upper back. Diminishing returns have unionized | Leaked documents reveal the favorite. We all knew.'],

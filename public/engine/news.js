@@ -98,7 +98,6 @@ function lastWorkoutNews({ workouts, week }) {
   if (has20 && minutes <= FORGOTTEN && previous.every(w => w.minutes > FORGOTTEN || minutes > w.minutes)) {
     found.push({ id: 'longest-workout', minutes });
   }
-  if (has20 && count >= 10 && previous.every(w => count > w.entries.length)) found.push({ id: 'many-exercises', count });
   for (const muscle of setsByMuscle([last])) {
     if (muscle.sets >= 12) found.push({ id: 'muscle-overload', ...muscle });
   }
@@ -118,6 +117,13 @@ function lastWorkoutNews({ workouts, week }) {
   }
   if (closing >= 4) found.push({ id: 'picked-last', exercise: ref(last.last), workouts: closing });
   return found;
+}
+
+// Exercises that were new 2 to 6 weeks ago, done once and never again. In a short history everything is new, so it does not count.
+function flingsNews({ workouts, week, lifts, end }) {
+  if (!week.length || workouts[0].day > end - 56) return [];
+  const flings = [...lifts.values()].filter(({ sessions: [first, second] }) => !second && first.day > end - 42 && first.day <= end - 14);
+  return flings.length >= 5 ? [{ id: 'many-exercises', count: flings.length }] : [];
 }
 
 function effortNews({ workouts, end }) {
@@ -252,7 +258,7 @@ function recordNews({ workouts, records, monday, end }) {
 
 // Every story that is true for the week, in ORDER and best first within one id.
 export function findNews(facts) {
-  return [recordNews, legsNews, sameWeightNews, lastWorkoutNews, effortNews, supersetNews, favoriteNews, tonnageNews, weekNews]
+  return [recordNews, legsNews, sameWeightNews, lastWorkoutNews, flingsNews, effortNews, supersetNews, favoriteNews, tonnageNews, weekNews]
     .flatMap(detect => detect(facts))
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 }

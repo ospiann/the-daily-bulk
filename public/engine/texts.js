@@ -94,8 +94,8 @@ const NEWS = {
       'I did the math twice. I was angry both times.']
   }],
   'many-exercises': [{
-    light: ({ count: n }) => ['Lifter reportedly has commitment issues', `Tries ${count(n, 'exercise')} in one workout, sticks to none.`],
-    hevy: ({ count: n }) => [`${Words(n)} ${noun(n, 'exercise')}. Not one made it to a second date`,
+    light: ({ count: n }) => ['Lifter reportedly has commitment issues', `Tried ${count(n, 'new exercise')} once and never called them back.`],
+    hevy: ({ count: n }) => [`${Words(n)} new ${noun(n, 'exercise')}. Not one made it to a second date`,
       `I interviewed all ${words(n)}. None knew about the others.`]
   }],
   'muscle-overload': [{

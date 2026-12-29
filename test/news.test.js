@@ -244,11 +244,20 @@ test('longest-workout: over 240 minutes is ignored but still counts towards the 
 const names = ['bench', 'benchdb', 'curl', 'curlbb', 'pushdown', 'squat', 'legcurl', 'press', 'raise', 'row'];
 const lifts = (ids, count = 1) => ids.map(id => lift(id, sets(count, 40, 10)));
 
-test('many-exercises: 10 or more and more than each of the previous 20', () => {
-  assert.deepEqual(one('many-exercises', [...before(20), last({}, lifts(names))]), { id: 'many-exercises', count: 10 });
-  none('many-exercises', [...before(20), last({}, lifts(names.slice(1)))]);
-  none('many-exercises', [...before(19), workout(day(-1, 5), lifts(names)), last({}, lifts(names))]);
-  none('many-exercises', [...before(19), last({}, lifts(names))]);
+test('many-exercises: 5 or more new exercises, done once 2 to 6 weeks ago and never again', () => {
+  const flings = names.slice(5), steady = week => workout(day(week), bench);
+  const history = [...range(-9, -1).map(steady), last()];
+  const tried = (when, ids = flings) => [...history, workout(when, lifts(ids))];
+  assert.deepEqual(one('many-exercises', tried(day(-3, 1))), { id: 'many-exercises', count: 5 });
+  one('many-exercises', tried(day(-2, 6))); // 14 days before the edition closes
+  none('many-exercises', tried(day(-1, 0)));
+  one('many-exercises', tried(day(-5, 0)));
+  none('many-exercises', tried(day(-6, 6)));
+  none('many-exercises', tried(day(-3, 1), flings.slice(1)));
+  none('many-exercises', [...tried(day(-3, 1)), workout(day(0, 3), lifts(flings.slice(0, 1)))]); // one got a second date
+  none('many-exercises', [...tried(day(-3, 1)), workout(day(-9, 1), lifts(flings.slice(0, 1)))]); // one was not new
+  none('many-exercises', tried(day(-3, 1)).filter(w => w.start_time.slice(0, 10) < MONDAY)); // no workout this week
+  none('many-exercises', tried(day(-3, 1)).filter(w => w.start_time.slice(0, 10) >= day(-7))); // short history
 });
 
 test('muscle-overload: every muscle with 12 sets, most first', () => {
@@ -304,7 +313,7 @@ test('last-workout stories need a workout in the edition week', () => {
   const rich = [lift('bench', [...sets(2, 20, 5, { type: 'warmup' }), set(40, 5)]), ...lifts(names.slice(1))];
   rich[0].sets.push(...sets(10, 20, 5, { type: 'warmup' }));
   const earlier = [...before(20).map(w => workout(day(-2), closer())), workout(day(-1, 4), rich, { minutes: 150 })];
-  const ids = ['long-workout', 'longest-workout', 'many-exercises', 'warmup-headliner', 'one-set', 'same-time'];
+  const ids = ['long-workout', 'longest-workout', 'warmup-headliner', 'one-set', 'same-time'];
   const shifted = earlier.slice(0, -1).concat(workout(day(0), rich, { minutes: 150 }));
   for (const id of ids) {
     none(id, earlier);
