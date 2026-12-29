@@ -354,16 +354,17 @@ function ending(edition, tone, before) {
     <p class="rise" style="--d:1.1s">${edition.sample ? 'Sample edition with made-up data. ' : ''}Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.</p>`);
 }
 
+// Each story uses the unit of its exercise; `unit` is only for when its weights do not tell.
 export function makeScreens(edition, tone, unit) {
   const [main, ...others] = edition.news;
   const isRecord = item => RECORDS.includes(item.id);
   const news = [...others.filter(n => !isRecord(n)), ...others.filter(isRecord)];
   const screens = [
     ...(edition.opening.workouts ? [opening(edition, tone)] : []),
-    cover(edition, main, tone, unit)
+    cover(edition, main, tone, main.unit ?? unit)
   ];
   const before = () => screens.at(-1).bg;
-  for (const item of news) screens.push(sceneOf(item.id)(item, tone, unit, before()));
+  for (const item of news) screens.push(sceneOf(item.id)(item, tone, item.unit ?? unit, before()));
   screens.push(...edition.exFiles.map(tone === 'light' ? interview : leakedChat));
   const { employee, mostWanted } = edition.report;
   if (employee) screens.push(employeeStory(employee, tone, before()));

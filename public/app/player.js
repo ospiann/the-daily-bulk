@@ -4,7 +4,7 @@ const $ = selector => document.querySelector(selector);
 const stage = $('#stage');
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-let makeScreens, unit, setUnit;
+let makeScreens;
 let screens = [], at = -1, tone, screen, timer, motion;
 let paused = false, held = false, down = null;
 
@@ -67,8 +67,7 @@ function choose() {
   const half = (id, name, line) => `<button class="pick ${id}" data-pick="${id}"><span><b class="head">${name}</b>${line}<small>${calm.matches ? 'Open' : 'Hold to open'}</small></span></button>`;
   screen.innerHTML = half('light', 'Light Roast', 'Serious sports coverage of your week.')
     + '<h1 class="title"><b>The Daily Bulk</b>Pick your edition</h1>'
-    + half('hevy', 'Hevy Roast', 'Same week. Angrier journalist.')
-    + `<div class="units" role="group" aria-label="Weight unit">${['kg', 'lb'].map(u => `<button data-unit="${u}" aria-pressed="${u === unit}">${u}</button>`).join('')}</div>`;
+    + half('hevy', 'Hevy Roast', 'Same week. Angrier journalist.');
   split(0);
   stage.prepend(screen);
 }
@@ -101,7 +100,7 @@ function hold(next) {
 function pick(next) {
   const old = screen;
   tone = next;
-  screens = makeScreens(tone, unit);
+  screens = makeScreens(tone);
   $('.tone').textContent = tone === 'light' ? 'Light Roast' : 'Hevy Roast';
   $('.bars').innerHTML = screens.map(() => '<i></i>').join('');
   $('.nav').replaceChildren(...[...new Set(screens.map(s => s.section).filter(Boolean))].map(section => {
@@ -145,13 +144,9 @@ const sideOf = e => ({ light: 1, hevy: -1 })[e.target.closest?.('.pick')?.datase
 function listen() {
   $('#pause').onclick = () => { paused = !paused; sync(); };
   stage.addEventListener('click', e => {
-    const b = e.target.closest('[data-pick],[data-go],[data-unit]');
+    const b = e.target.closest('[data-pick],[data-go]');
     if (!b) return;
-    if (b.dataset.unit) {
-      unit = b.dataset.unit;
-      setUnit(unit);
-      for (const u of document.querySelectorAll('[data-unit]')) u.setAttribute('aria-pressed', u === b);
-    } else if (b.dataset.go) show(+b.dataset.go);
+    if (b.dataset.go) show(+b.dataset.go);
     // While picking, a mouse or finger has to hold; a click without them comes from a screen reader.
     else if (at >= 0 || calm.matches || !e.detail) pick(b.dataset.pick);
   });
@@ -185,7 +180,7 @@ function listen() {
 }
 
 export function start(options) {
-  ({ makeScreens, unit, setUnit } = options);
+  ({ makeScreens } = options);
   listen();
   sync();
   choose();

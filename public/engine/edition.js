@@ -45,7 +45,10 @@ export function pickNews(candidates, past) {
 
 function makeEdition(facts, past) {
   const candidates = findNews(facts);
-  const news = pickNews(candidates, past.map(e => e.news));
+  const news = pickNews(candidates, past.map(e => e.news)).map(item => {
+    const unit = facts.lifts.get(item.exercise?.id)?.unit;
+    return unit ? { ...item, unit } : item;
+  });
   const { items: exFiles, mostWanted } = findExFiles(facts, past.map(e => e.exFiles), {
     legsMissing: candidates.some(c => c.id === 'legs-missing'),
     comebackPr: news.find(n => n.id === 'comeback-pr')?.exercise.id

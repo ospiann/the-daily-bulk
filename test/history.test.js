@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fromISO, localDay, localMinute, mondayOf, toISO } from '../public/engine/dates.js';
-import { factsAt, readHistory, setsByMuscle, setsIn, tonnesIn } from '../public/engine/history.js';
+import { factsAt, readHistory, setsByMuscle, setsIn, tonnesIn, unitOf } from '../public/engine/history.js';
 import { MONDAY, day, lift, set, sets, templates, timeZone, workout } from './helpers.js';
 
 const facts = (workouts, zone = timeZone) => factsAt(readHistory(workouts, templates, zone), fromISO(MONDAY));
@@ -77,4 +77,21 @@ test('assisted lifts and bands never set records', () => {
 test('muscles are ranked by sets, without cardio', () => {
   const { week } = facts([workout(day(0), [lift('bike', sets(9, null, null)), lift('curl', sets(2, 10, 10)), lift('row', sets(4, 40, 8))])]);
   assert.deepEqual(setsByMuscle(week), [{ muscle: 'upper_back', sets: 4 }, { muscle: 'biceps', sets: 2 }]);
+});
+
+test('the unit of each exercise is the one that makes its weights round', () => {
+  const LB = 0.45359237, of = kg => unitOf([{ weight: kg }]);
+  for (let lb = 2.5; lb <= 600; lb += 2.5) {
+    for (const kg of [lb * LB, Number((lb * LB).toFixed(2))]) assert.notEqual(of(kg), 'kg', `${lb} lb`);
+  }
+  for (let kg = 1.25; kg <= 300; kg += 1.25) assert.notEqual(of(kg), 'lb', `${kg} kg`);
+  assert.deepEqual([of(45 * LB), of(20.41), of(20), of(22), of(0)], ['lb', 'lb', 'kg', null, null]);
+});
+
+test('two exercises keep different units, and the latest weight wins', () => {
+  const { lifts } = facts([
+    workout(day(-1), [lift('bench', [set(20, 8)]), lift('legcurl', [set(20, 8)]), lift('curl', [set(22, 8)])]),
+    workout(day(0), [lift('bench', [set(22, 8)]), lift('legcurl', [set(20.41, 8)])])
+  ]);
+  assert.deepEqual(['bench', 'legcurl', 'curl'].map(id => lifts.get(id).unit), ['kg', 'lb', null]);
 });

@@ -3,12 +3,6 @@ import { start } from './player.js';
 import { sample } from './sample.js';
 import { makeScreens } from './screens.js';
 
-// Browsers can block localStorage; the unit is then asked again next time.
-const stored = {
-  get: key => { try { return localStorage.getItem(key); } catch { return null; } },
-  set: (key, value) => { try { localStorage.setItem(key, value); } catch { /* not saved */ } }
-};
-
 const now = new Date();
 const { timeZone } = Intl.DateTimeFormat().resolvedOptions();
 const edition = { ...buildEdition({ ...sample(now), now, timeZone }), sample: true };
@@ -17,9 +11,6 @@ const edition = { ...buildEdition({ ...sample(now), now, timeZone }), sample: tr
 await Promise.allSettled(['400 1em Anton', '400 1em "Covered By Your Grace"', '850 1em "Roboto Serif Variable"', '700 1em "Libre Franklin Variable"']
   .map(font => document.fonts.load(font)));
 
-const saved = stored.get('unit');
-start({
-  makeScreens: (tone, unit) => makeScreens(edition, tone, unit),
-  unit: ['kg', 'lb'].includes(saved) ? saved : navigator.language === 'en-US' ? 'lb' : 'kg',
-  setUnit: unit => stored.set('unit', unit)
-});
+// Only for exercises whose weights do not tell their unit.
+const unit = navigator.language === 'en-US' ? 'lb' : 'kg';
+start({ makeScreens: tone => makeScreens(edition, tone, unit) });

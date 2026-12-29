@@ -17,7 +17,9 @@ function news(id, variant = 1) {
   return item;
 }
 
-function wanted(tone, unit) {
+const unit = query.get('unit') === 'lb' ? 'lb' : 'kg';
+
+function wanted(tone) {
   const make = parts => makeScreens(previewEdition(parts), tone, unit);
   if (mode === 'full') {
     return make({
@@ -53,6 +55,6 @@ function wanted(tone, unit) {
 await Promise.allSettled(['400 1em Anton', '400 1em "Covered By Your Grace"', '850 1em "Roboto Serif Variable"', '700 1em "Libre Franklin Variable"']
   .map(font => document.fonts.load(font)));
 
-start({ makeScreens: wanted, unit: query.get('unit') === 'lb' ? 'lb' : 'kg', setUnit: () => {} });
+start({ makeScreens: wanted });
 document.querySelector(`.pick.${query.get('tone') === 'hevy' ? 'hevy' : 'light'}`).click();
 for (const half of document.querySelectorAll('.half')) half.remove();

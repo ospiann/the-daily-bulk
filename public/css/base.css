@@ -37,9 +37,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .pick:focus-visible{outline:0;box-shadow:none}.pick:focus-visible small{outline:3px solid;outline-offset:3px}
 .title{position:absolute;inset:calc(8*var(--u)) 0 auto;text-align:center;color:var(--ink);font-weight:650;font-size:calc(4.4*var(--u));pointer-events:none}
 .title b{display:block;font-family:var(--serif);font-stretch:62%;font-weight:900;font-size:calc(11*var(--u));line-height:1.1}
-.units{position:absolute;inset:auto 0 calc(5*var(--u));display:flex;justify-content:center;color:#fff;opacity:calc(var(--hint)*4 - 3);pointer-events:none}
-.units button{pointer-events:auto;min-width:48px;min-height:44px;font-weight:700;font-size:max(13px,calc(3.6*var(--u)));opacity:.75;border-bottom:3px solid transparent}
-.units button[aria-pressed=true]{opacity:1;border-color:currentColor}
 #pause{width:44px;height:44px;display:grid;place-items:center}
 #pause svg{width:18px;height:18px;fill:currentColor}
 .nav{position:absolute;z-index:5;inset:auto 0 0;display:flex;justify-content:center;gap:calc(2*var(--u));padding:calc(2*var(--u)) calc(3*var(--u)) calc(3.5*var(--u));color:var(--fg)}

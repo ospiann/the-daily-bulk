@@ -6,6 +6,18 @@ export const LEGS = ['quadriceps', 'hamstrings', 'glutes', 'calves', 'abductors'
 const WEIGHT_MARGIN = 0.05;
 export const sameWeight = (a, b) => Math.abs(a - b) < WEIGHT_MARGIN;
 
+// Hevy sends kilos and only tells the unit of the profile, not the one of each exercise. But 45 lb arrive as 20.41 kg,
+// so the unit in which the weight is a round number is the one on the machine. 22 kg are also 48.5 lb: those tell nothing.
+const LB = 0.45359237;
+const isRound = (value, step, margin) => Math.abs(value - Math.round(value / step) * step) < margin;
+export function unitOf(sets) {
+  for (const { weight } of sets) {
+    const kg = isRound(weight, .25, .006), lb = isRound(weight / LB, .5, .013);
+    if (weight && kg !== lb) return kg ? 'kg' : 'lb';
+  }
+  return null;
+}
+
 export const sum = (list, value) => list.reduce((total, item) => total + value(item), 0);
 export const baseName = title => title.split('(')[0].trim().toLowerCase();
 
@@ -116,7 +128,8 @@ export function factsAt(history, monday) {
   const lifts = new Map();
   for (const { day, week, entries } of workouts) {
     for (const { exercise, sets } of entries) {
-      if (!lifts.has(exercise.id)) lifts.set(exercise.id, { ...exercise, sessions: [] });
+      if (!lifts.has(exercise.id)) lifts.set(exercise.id, { ...exercise, unit: null, sessions: [] });
+      lifts.get(exercise.id).unit = unitOf(sets) ?? lifts.get(exercise.id).unit; // the latest one that tells
       const weight = Math.max(...sets.map(s => s.weight));
       lifts.get(exercise.id).sessions.push({
         day, week, weight,
