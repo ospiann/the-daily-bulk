@@ -52,8 +52,9 @@ function tonnesText(tonnes) {
 // Per id: one entry per variant, each tone returning [headline, punch].
 const NEWS = {
   'same-weight-5': [{
-    light: ({ weeks, byReps, exercise }) => [
-      `Local lifter repeats same ${byReps ? 'reps' : 'weight'} for ${ordinalWord(weeks)} straight week`,
+    light: ({ weeks, byReps, exercise, loads }) => [
+      loads ? `${Words(weeks)} weeks later, local lifter is back at the same ${byReps ? 'reps' : 'weight'}`
+        : `Local lifter repeats same ${byReps ? 'reps' : 'weight'} for ${ordinalWord(weeks)} straight week`,
       `Sources close to the ${gearNoun(exercise.equipment)} describe the mood as "familiar."`],
     hevy: ({ weeks, byReps }) => [
       `The ${byReps ? 'rep count' : 'weight'} has filed for permanent residency`,

@@ -10,6 +10,7 @@ export const ORDER = [
 export const RECORDS = ['pr-flood', 'comeback-pr', 'pr-month', 'tiny-pr', 'pr'];
 
 const STREAKS = [8, 12, 16, 20, 26, 39, 52, 78, 104];
+const EXTRA_REPS = 2; // reps gained at the same weight that still count as standing still
 const FORGOTTEN = 240; // a longer workout is probably a timer left running
 
 const ref = ({ id, title, equipment }) => ({ id, title, equipment });
@@ -40,25 +41,33 @@ function sameWeightNews({ lifts, monday, end }) {
     }
     if (!weeks.has(monday)) continue;
     const best = (week, field) => Math.max(...week.map(s => s[field]));
-    const weight = best(weeks.get(monday), 'weight');
-    const reps = best(weeks.get(monday), 'reps');
-    if (lift.byReps ? !reps : !weight) continue;
-    const matches = week => sameWeight(best(week, 'weight'), weight) && (!lift.byReps || best(week, 'reps') === reps);
-    let streak = 0;
-    while (weeks.has(monday - 7 * streak) && matches(weeks.get(monday - 7 * streak))) streak++;
-    if (streak < 5) continue;
-    let shown = reps;
-    if (!lift.byReps) {
-      const atWeight = list => list.filter(s => sameWeight(s.weight, weight));
-      const first = atWeight(weeks.get(monday - 7 * (streak - 1)))[0];
-      shown = Math.max(...atWeight(lastDays(lift.sessions, end, 28)).map(s => s.repsAtWeight));
-      if (shown > first.repsAtWeight) continue;
+    const load = week => best(week, lift.byReps ? 'reps' : 'weight');
+    const weight = best(weeks.get(monday), 'weight'), now = load(weeks.get(monday));
+    if (!now) continue;
+    const atWeight = list => list.filter(s => sameWeight(s.weight, weight));
+    const reps = lift.byReps ? now : Math.max(...atWeight(lastDays(lift.sessions, end, 28)).map(s => s.repsAtWeight));
+
+    // The longest run that starts and ends at this load. It may leave for some weeks, if it stays there
+    // at least half of them and the last two, and gains no more than EXTRA_REPS.
+    const run = [];
+    let stayed = 0, streak = 0;
+    for (let day = monday; weeks.has(day); day -= 7) {
+      const week = weeks.get(day), stays = sameWeight(load(week), now);
+      if (!stays && run.length < 2) break;
+      if (lift.byReps && !sameWeight(best(week, 'weight'), weight)) break; // another band
+      run.unshift(load(week));
+      if (!stays) continue;
+      stayed++;
+      if (stayed * 2 >= run.length && (lift.byReps || reps <= atWeight(week)[0].repsAtWeight + EXTRA_REPS)) streak = run.length;
     }
+    if (streak < 5) continue;
+    const loads = run.slice(-streak);
     found.push({
       sessions: lift.sessions.length,
       item: {
         id: streak >= 8 ? 'same-weight-8' : 'same-weight-5',
-        exercise: ref(lift), weeks: streak, byReps: lift.byReps, weight, reps: shown
+        exercise: ref(lift), weeks: streak, byReps: lift.byReps, weight, reps,
+        ...(loads.some(l => !sameWeight(l, now)) && { loads }) // week by week, only when it went away and came back
       }
     });
   }

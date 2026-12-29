@@ -207,6 +207,12 @@ test('by-reps same-weight texts', () => {
   assert.equal(render('same-weight-8', 'hevy', byReps), EXACT['same-weight-8'][1]);
 });
 
+test('same-weight-5 does not say straight weeks when the weight went away and came back', () => {
+  const loads = [20, 20, 25, 25, 20, 20];
+  assert.match(render('same-weight-5', 'light', { loads }), /^Six weeks later, local lifter is back at the same weight \|/);
+  assert.match(render('same-weight-5', 'light', { loads, byReps: true }), /^Six weeks later, local lifter is back at the same reps \|/);
+});
+
 test('equipment nouns', () => {
   const nouns = {
     barbell: 'bar', dumbbell: 'dumbbell', cable: 'cable', machine: 'machine', kettlebell: 'kettlebell',

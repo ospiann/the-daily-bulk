@@ -45,7 +45,7 @@ const PROGRAM = [
 ];
 
 // The bench stalls: same 60 kg for the last five weeks. One entry per week, oldest first.
-const BENCH = [55, 57.5, 60, 55, 57.5, 60, 55, 57.5, 60, 60, 60, 60, 60];
+const BENCH = [52.5, 55, 57.5, 52.5, 55, 57.5, 55, 57.5, 60, 60, 60, 60, 60];
 const BENCH_REPS = [8, 7, 8, 8, 7, 8, 7, 8, 8, 8, 7, 8, 8];
 
 const START_JITTER = [0, 14, -9, 23, 6];
