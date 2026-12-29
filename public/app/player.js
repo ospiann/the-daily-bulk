@@ -10,12 +10,13 @@ let paused = false, held = false, down = null;
 
 function show(i) {
   at = Math.max(0, Math.min(screens.length - 1, i));
-  const { bg, fg, cls, html, texts, section } = screens[at];
+  const { bg, fg, accent = fg, cls, html, texts, section } = screens[at];
   screen?.remove();
   screen = document.createElement('section');
   screen.className = `screen ${tone} ${cls}` + (calm.matches ? ' still' : '');
   if (!cls.includes('cork')) screen.style.background = bg;
   screen.style.color = fg;
+  screen.style.setProperty('--accent', accent);
   screen.innerHTML = html;
   for (const el of screen.querySelectorAll('[data-t]')) el.textContent = texts[el.dataset.t];
   stage.prepend(screen);

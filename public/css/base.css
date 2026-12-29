@@ -43,18 +43,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #pause{width:44px;height:44px;display:grid;place-items:center}
 #pause svg{width:18px;height:18px;fill:currentColor}
 .nav{position:absolute;z-index:5;inset:auto 0 0;display:flex;justify-content:center;gap:calc(2*var(--u));padding:calc(2*var(--u)) calc(3*var(--u)) calc(3.5*var(--u));color:var(--fg)}
-.nav button{min-height:44px;padding:0 calc(2.4*var(--u));font-weight:650;font-size:max(12px,calc(3.3*var(--u)));opacity:.72;border-bottom:3px solid transparent}
+.nav button{min-height:44px;padding:0 calc(1.2*var(--u));white-space:nowrap;font-weight:650;font-size:max(12px,calc(3.3*var(--u)));opacity:.72;border-bottom:3px solid transparent}
 .nav button[aria-current=true]{opacity:1;border-color:currentColor}
 
 /* shared motion: every rule describes the FINISHED look, keyframes only say where it comes from */
 @keyframes stamp{0%{opacity:0;transform:scale(1.9) rotate(var(--r,0deg))}60%{opacity:1;transform:scale(.96) rotate(var(--r,0deg))}}
 @keyframes rise{from{opacity:0;transform:translateY(calc(5*var(--u)))}}
-@keyframes draw{from{stroke-dashoffset:1}}
+/* a bit past 1, or the round end shows as a dot before drawing starts */
+@keyframes draw{from{stroke-dashoffset:1.05}}
 @keyframes shake{20%{transform:translate(-5px,4px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}80%{transform:translate(2px,-1px)}}
 .stamp{transform:rotate(var(--r,0deg));animation:stamp .34s cubic-bezier(.2,.9,.3,1) var(--d,0s) backwards}
 .rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) var(--d,0s) backwards}
 .shake{width:100%;display:flex;flex-direction:column;align-items:center;animation:shake .28s linear var(--d,0s)}
-.mark{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-dasharray:1;animation:draw .4s ease-out var(--d,0s) backwards}
+.mark{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 2;animation:draw .4s ease-out var(--d,0s) backwards}
 .kicker{margin-bottom:calc(1.4*var(--u));font-weight:800;font-size:calc(3.7*var(--u))}
 .head{text-wrap:balance}
 .light .head{font-family:var(--serif);font-stretch:62%;font-weight:850;line-height:1.02;letter-spacing:-.01em}

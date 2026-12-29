@@ -1,5 +1,5 @@
 import { RECORDS } from '../engine/news.js';
-import { exText, formatWeight, newsText, openingText } from '../engine/texts.js';
+import { CORRECTION, cap, exText, formatWeight, muscleName, newsText, noun, openingText, roundTonnes } from '../engine/texts.js';
 
 const QUIET = 4; // seconds left still after the last thing lands, to read and take a screenshot
 
@@ -15,11 +15,11 @@ const sectionOf = id => RECORDS.includes(id) ? 'PR & Prejudice' : 'Barbell Wire'
 
 // Exercise names are written by the user, so no text goes inside the HTML:
 // `t(text)` leaves a mark in the tag and the player fills it with textContent.
-function screen({ section = '', secs, bg, fg, cls = '' }, build) {
+function screen({ section = '', secs, bg, fg, accent, cls = '' }, build) {
   const texts = [];
   const t = text => `data-t="${texts.push(curly(String(text))) - 1}"`;
   const html = build(t);
-  return { section, secs, bg, fg, cls, html, texts };
+  return { section, secs, bg, fg, accent, cls, html, texts };
 }
 
 const dateLine = ({ week, sample }, t, cls = '') =>
@@ -48,8 +48,7 @@ function opening(edition, tone) {
 
 function cover(edition, item, tone, unit) {
   const { headline, punch } = newsText(item, tone, unit);
-  const lifts = item.exercises ?? (item.exercise ? [item.exercise] : []);
-  const unnamed = lifts.filter(l => !headline.includes(l.title)).map(l => l.title).join(' + ');
+  const lifts = liftsOf(item), unnamed = unnamedIn(item, headline);
   const section = sectionOf(item.id);
   const look = tone === 'light' ? { bg: '#C8321F', fg: '#fff' } : { bg: '#1B1A17', fg: '#F6EDDC' };
   return screen({ ...look, section, secs: 9.5 }, t => `
@@ -68,32 +67,164 @@ function cover(edition, item, tone, unit) {
     </article></div>`);
 }
 
-// The last 5 weeks of the streak, with their real number.
-const lastWeeks = weeks => [4, 3, 2, 1, 0].map(back => weeks - back);
-const SPOTS = [[0, 3, -4], [29.5, 0, 3], [59, 5, -3], [11, 36, 4], [45, 39, -5]];
+// ---- moving numbers ----
 
-function sameWeight(item, tone, unit) {
+// Every digit rolls like an odometer and stops on the real number. `.ghost` is its motion blur.
+function odometer(value, start, secs = 1.6) {
+  const reel = (digit, i) => {
+    const rows = Array.from({ length: 9 + i * 5 }, (_, k, last = 8 + i * 5) => (digit + 10 * 9 - last + k) % 10).join('<br>');
+    return `<span class="reel"><span class="strip"><span class="sharp">${rows}</span><span class="ghost">${rows}</span></span></span>`;
+  };
+  const text = String(value);
+  return `<span class="odometer" role="img" aria-label="${text}" style="${at(start)};--t:${secs}s">${[...text].map((c, i) => /\d/.test(c) ? reel(+c, i) : c).join('')}</span>`;
+}
+
+// The last plate of the podium counts up, almost gets there and falls back to the same number.
+function almost(value, extra, start) {
+  const rows = Array.from({ length: extra + 1 }, (_, i) => Number((+value + i).toFixed(2))).join('<br>');
+  return `<span class="reel almost" role="img" aria-label="${value}" style="${at(start)};--n:${extra}"><span class="strip"><span class="sharp">${rows}</span><span class="ghost">${rows}</span></span></span>`;
+}
+
+// Scoreboard plates that flip up to the number: the new top half shows, the new bottom half falls.
+const FLIP = .16;
+function flaps(value, start) {
+  const values = Array.from({ length: Math.min(value, 7) + 1 }, (_, i, first = value - Math.min(value, 7)) => first + i);
+  return `<span class="flaps" role="img" aria-label="${value}">${values.map((n, i) =>
+    `<span class="up${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span><span class="down${i ? ' on' : ''}" style="${at(start + i * FLIP)}">${n}</span>`).join('')}</span>`;
+}
+
+// ---- news ----
+
+// Time to read, and to take a screenshot, after the punchline lands.
+const stay = ({ headline, punch }) => Math.max(4.5, (headline + punch).length / 22);
+const liftsOf = item => item.exercises ?? (item.exercise ? [item.exercise] : []);
+
+// The names that the headline leaves out.
+const unnamedIn = (item, headline) => liftsOf(item).filter(l => !headline.includes(l.title)).map(l => l.title).join(' + ');
+
+// Backgrounds of each scene, in order of preference: a screen never repeats the one before it.
+const LOOKS = {
+  light: [{ bg: '#F6EDDC', fg: '#1B1A17', accent: '#C8321F' }, { bg: '#1B1A17', fg: '#F6EDDC' }, { bg: '#C8321F', fg: '#fff' }],
+  hevy: [{ bg: '#C8321F', fg: '#fff', accent: '#1B1A17' }, { bg: '#1B1A17', fg: '#F6EDDC', accent: '#C8321F' }, { bg: '#8E1F12', fg: '#fff', accent: '#1B1A17' }],
+  // gold is only for records
+  lightRecord: [{ bg: '#F0B429', fg: '#1B1A17' }],
+  hevyRecord: [{ bg: '#1B1A17', fg: '#F0B429', accent: '#F0B429' }, { bg: '#F0B429', fg: '#1B1A17' }]
+};
+const pickLook = (looks, before) => looks.find(l => l.bg !== before) ?? looks[0];
+const newsLook = (item, tone, before) => ({
+  ...pickLook(LOOKS[RECORDS.includes(item.id) ? tone + 'Record' : tone], before), section: sectionOf(item.id)
+});
+
+const UNDERLINE = d => `<svg class="under" viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path class="mark" style="${at(d)}" pathLength="1" d="M3 6Q60 1 118 5T197 4L40 10"/></svg>`;
+const CIRCLE = d => `<svg class="ring" viewBox="0 0 200 110" preserveAspectRatio="none" aria-hidden="true"><path class="mark" style="${at(d)}" pathLength="1" d="M60 12C120-4 196 14 194 56s-60 52-112 48S2 82 8 48 70 6 128 14"/></svg>`;
+
+// Light: a rubber stamp prints the headline. Hevy: it slams down and the journalist underlines it.
+function headlineScene(item, tone, unit, before) {
   const { headline, punch } = newsText(item, tone, unit);
-  const { title, equipment } = item.exercise;
-  const load = item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
-  const [value, measure] = load.split(' ');
-  const weeks = lastWeeks(item.weeks);
-  const base = { section: sectionOf(item.id), secs: 10.5, fg: '#1B1A17' };
+  const lifts = liftsOf(item), unnamed = unnamedIn(item, headline);
+  const hit = lifts.length ? 1.6 : 1, joke = hit + 1.7;
+  return screen({ ...newsLook(item, tone, before), cls: 'news story', secs: joke + stay({ headline, punch }) }, t => `
+    <div class="shake" style="${at(hit)}">
+      ${lifts.length ? `<div class="object rise" style="--d:.15s">${lifts.map(l => `<svg aria-hidden="true"><use href="#${drawing(l.equipment)}"/></svg>`).join('')}</div>` : ''}
+      ${unnamed ? `<b class="name rise" style="--d:.5s" ${t(unnamed)}></b>` : ''}
+      ${tone === 'light'
+        ? `<div class="print"><h2 class="head" style="${at(hit)}" ${t(headline)}></h2><div class="stamper" style="${at(hit - .35)}" aria-hidden="true"></div></div>`
+        : `<h2 class="head stamp" style="${at(hit - .2)};--r:-2deg" ${t(headline)}></h2>${UNDERLINE(hit + .5)}`}
+    </div>
+    <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
+}
 
-  if (tone === 'light') {
-    return screen({ ...base, bg: '#F6EDDC', cls: 'news' }, t => `
-      <div class="banner" ${t(title)}></div>
-      <div class="steps">${weeks.map((week, i) => `<div class="step" style="${at(.32 + i * .17)}"><div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}">${value}<small>${measure}</small></div><div class="block">Week<b>${week}</b></div></div>`).join('')}</div>
-      <h2 class="head stamp" style="--d:3.4s" ${t(headline)}></h2>
-      <p class="punch rise" style="--d:5s" ${t(punch)}></p>`);
-  }
-  return screen({ ...base, bg: '#C08A4C', cls: 'news cork' }, t => `
+const NUMBERS = {
+  'pr-flood': i => i.records, 'pr-month': i => i.records, 'milestone-workout': i => i.number, tonnage: i => roundTonnes(i.tonnes),
+  streak: i => i.weeks, 'busiest-week': i => i.sets, 'muscle-overload': i => i.sets, 'same-reps': i => i.reps
+};
+
+function numberScene(item, tone, unit, before) {
+  const { headline, punch } = newsText(item, tone, unit);
+  const value = String(NUMBERS[item.id](item));
+  const hit = 2.1, joke = 4;
+  return screen({ ...newsLook(item, tone, before), cls: 'news', secs: joke + stay({ headline, punch }) }, t => `
+    <div class="shake" style="${at(hit)}"><div class="huge" style="${at(hit - .1)};--size:${Math.min(58, 136 / value.length)}">${odometer(value, .3, 1.7)}${tone === 'hevy' ? CIRCLE(hit + .3) : ''}</div></div>
+    <h2 class="head stamp" style="${at(hit + .3)};--r:${tone === 'hevy' ? -1 : 0}deg" ${t(headline)}></h2>
+    <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="${at(joke)};--r:-2deg" ${t(punch)}></p>`);
+}
+
+const SCORES = {
+  'warmup-headliner': i => [['Warm-up', i.warmups], ['Workout', i.sets]],
+  'fewer-days': i => [['This week', i.workouts], ['Usual', i.usual]]
+};
+
+function scoreScene(item, tone, unit, before) {
+  const { headline, punch } = newsText(item, tone, unit);
+  const [[a, left], [b, right]] = SCORES[item.id](item);
+  return screen({ ...newsLook(item, tone, before), cls: 'news', secs: 5 + stay({ headline, punch }) }, t => `
+    <div class="score rise" style="--d:.1s">
+      <div>${a}<div class="plates">${flaps(left, 1.6)}${tone === 'hevy' ? CIRCLE(4.1) : ''}</div></div>
+      <div>${b}<div class="plates">${flaps(right, .6)}</div></div></div>
+    <h2 class="head stamp" style="--d:3.2s;--r:${tone === 'hevy' ? -1 : 0}deg" ${t(headline)}></h2>
+    <p class="punch ${tone === 'light' ? 'rise' : 'stamp'}" style="--d:5s;--r:-2deg" ${t(punch)}></p>`);
+}
+
+// Weeks 1 to `weeks`. In a very long streak, some go missing in the middle, where the pan is a blur.
+const climbed = weeks => weeks <= 20 ? Array.from({ length: weeks }, (_, i) => i + 1)
+  : [1, 2, 3, 4, 5, 6, 7, 8, ...Array.from({ length: 12 }, (_, i) => weeks - 11 + i)];
+
+function podium(item, unit) {
+  const { headline, punch } = newsText(item, 'light', unit);
+  const { title, equipment } = item.exercise;
+  const [value, measure] = loadOf(item, unit).split(' ');
+  const weeks = climbed(item.weeks);
+  const pan = weeks.length > 5 ? 1 + weeks.length * .09 : 0;
+  const last = weeks.length > 5 ? 1.2 + pan : .32 + (weeks.length - 1) * .17;
+  const plate = number => `<div class="plate ${equipment}${value.length > 3 ? ' tight' : ''}">${number}<small>${measure}</small></div>`;
+  const step = (week, number = value, cls = '', d = 0) => `<div class="step ${cls}" style="${at(d)}">${plate(number)}<div class="block">Week<b>${week}</b></div></div>`;
+  const before = weeks.slice(0, -1);
+  return screen({ section: sectionOf(item.id), secs: last + 4 + stay({ headline, punch }), bg: '#F6EDDC', fg: '#1B1A17', cls: 'news' }, t => `
+    <div class="banner" ${t(title)}></div>
+    <div class="steps"><div class="track${pan ? ' pan' : ''}" style="--d:1.2s;--t:${pan.toFixed(2)}s">
+      ${before.map((week, i) => step(week, value, i < 5 ? 'climb' : '', .32 + i * .17)).join('')}
+      ${step(weeks.at(-1), almost(value, item.byReps ? 2 : 5, last), 'struggle', last)}
+      ${pan ? `<div class="smear" aria-hidden="true">${before.map(week => step(week)).join('')}</div>` : ''}</div></div>
+    <h2 class="head stamp" style="${at(last + 2.4)}" ${t(headline)}></h2>
+    <p class="punch rise" style="${at(last + 4)}" ${t(punch)}></p>`);
+}
+
+const loadOf = (item, unit) => item.byReps ? `${item.reps} reps` : formatWeight(item.weight, unit);
+
+// Where each clue hangs, by how many there are.
+const SPOTS = {
+  3: [[0, 3, -4], [29.5, 0, 3], [59, 5, -3]],
+  4: [[11, 3, -4], [45, 0, 3], [11, 36, 4], [45, 39, -5]],
+  5: [[0, 3, -4], [29.5, 0, 3], [59, 5, -3], [11, 36, 4], [45, 39, -5]]
+};
+
+// Hevy: the last weeks of the case, up to 5, tied with red string.
+function corkboard(item, unit, title, picture, clue) {
+  const { headline, punch } = newsText(item, 'hevy', unit);
+  const spots = SPOTS[Math.min(item.weeks, 5)], first = item.weeks - spots.length + 1;
+  return screen({ section: sectionOf(item.id), secs: 4 + Math.max(6.5, stay({ headline, punch })), bg: '#C08A4C', fg: '#1B1A17', cls: 'news cork' }, t => `
     <div class="case stamp${title.length > 18 ? ' long' : ''}" style="--d:.1s;--r:-1.5deg" ${t(title)}></div>
-    <div class="board">${SPOTS.map(([x, y, r], i) => `<div class="clip stamp" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(.5 + i * .22)}"><svg aria-hidden="true"><use href="#${drawing(equipment)}"/></svg>Week ${weeks[i]}<br>${load}</div>`).join('')}
-    <svg class="string" viewBox="0 0 88 62" preserveAspectRatio="none" aria-hidden="true"><path class="mark" style="--d:1.6s;stroke-width:.9;animation-duration:.8s" pathLength="1" d="M${SPOTS.map(([x, y]) => `${x + 14.5} ${y + .3}`).join('L')}"/></svg></div>
+    <div class="board" style="--rows:${spots.length > 3 ? 62 : 32}">${spots.map(([x, y, r], i) => `<div class="clip stamp" style="left:calc(${x}*var(--u));top:calc(${y}*var(--u));--r:${r}deg;${at(.5 + i * .22)}"><svg aria-hidden="true"><use href="#${picture}"/></svg>Week ${first + i}<br>${clue}</div>`).join('')}
+    <svg class="string" viewBox="0 0 88 ${spots.length > 3 ? 62 : 32}" preserveAspectRatio="none" aria-hidden="true"><path class="mark" style="--d:1.6s;stroke-width:.9;animation-duration:.8s" pathLength="1" d="M${spots.map(([x, y]) => `${x + 14.5} ${y + .3}`).join('L')}"/></svg></div>
     <h2 class="head stamp" style="--d:2.4s;--r:-1deg" ${t(headline)}></h2>
     <p class="punch stamp" style="--d:4s;--r:-2deg" ${t(punch)}></p>`);
 }
+
+function missingPoster(item, unit) {
+  const { headline, punch } = newsText(item, 'light', unit);
+  return screen({ section: sectionOf(item.id), secs: 4 + stay({ headline, punch }), bg: '#E3CFA6', fg: '#1B1A17', cls: 'news' }, t => `
+    <div class="poster" style="--d:.2s"><b class="missing">Missing</b>
+      <svg class="legs rise" style="--d:1s" viewBox="28 -2 64 64" aria-hidden="true"><use href="#legs" width="120" height="60"/></svg>
+      <h2 class="head stamp" style="--d:2s" ${t(headline)}></h2>
+      <p class="punch rise" style="--d:3.6s" ${t(punch)}></p></div>`);
+}
+
+const sameWeight = (item, tone, unit) => tone === 'light' ? podium(item, unit)
+  : corkboard(item, unit, item.exercise.title, drawing(item.exercise.equipment), loadOf(item, unit));
+const legsMissing = (item, tone, unit) => tone === 'light' ? missingPoster(item, unit) : corkboard(item, unit, 'Leg day', 'legs', '0 sets');
+
+const FILES = { 'same-weight-5': sameWeight, 'same-weight-8': sameWeight, 'legs-missing': legsMissing };
+const sceneOf = id => FILES[id] ?? (NUMBERS[id] && numberScene) ?? (SCORES[id] && scoreScene) ?? headlineScene;
 
 function interview(item) {
   const { intro, question, answer } = exText(item, 'light');
@@ -126,28 +257,49 @@ function leakedChat(item) {
       <p class="bub rise" style="${at(start(i) + 1.3)}" ${t(text)}></p></div>`).join('')}</div></div>`);
 }
 
-function ending(edition, tone) {
+const REPORT = {
+  light: [{ bg: '#C8321F', fg: '#fff' }, { bg: '#1B1A17', fg: '#F6EDDC' }],
+  hevy: [{ bg: '#1B1A17', fg: '#F6EDDC' }, { bg: '#C8321F', fg: '#fff' }]
+};
+
+function repReport({ report }, tone, before) {
+  const { workouts, sets, tonnes, employee, mostWanted, correction } = report;
+  const totals = [[workouts, noun(workouts, 'Workout')], [sets, noun(sets, 'Set')], [roundTonnes(tonnes), noun(roundTonnes(tonnes), 'Tonne')]];
+  const end = correction ? 4.8 : 3.6;
+  return screen({ ...pickLook(REPORT[tone], before), section: 'Rep Report', cls: 'report', secs: end + 5 }, t => `
+    <h2 class="head stamp" style="--d:.1s">Rep Report</h2>
+    <div class="totals">${totals.map(([value, label], i) => `<div class="cut stamp" style="--r:${[-3, 2, -2][i]}deg;${at(.5 + i * .25)}"><b>${odometer(value, .7 + i * .25, 1.5)}</b>${label}</div>`).join('')}</div>
+    ${employee ? `<div class="cut wide stamp" style="--r:1.5deg;--d:2.4s">Employee of the Week<b ${t(cap(muscleName(employee.muscle)))}></b>${employee.sets} ${noun(employee.sets, 'set')}</div>` : ''}
+    ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:3.3s"><svg aria-hidden="true"><use href="#${drawing(mostWanted.equipment)}"/></svg><div>Most Wanted<b ${t(mostWanted.title)}></b></div></div>` : ''}
+    ${correction ? `<p class="fix stamp" style="--r:-1deg;--d:4.8s" ${t(CORRECTION)}></p>` : ''}`);
+}
+
+const ENDING = {
+  light: [{ bg: '#1B1A17', fg: '#F6EDDC' }, { bg: '#C8321F', fg: '#fff' }],
+  hevy: [{ bg: '#C8321F', fg: '#fff' }, { bg: '#1B1A17', fg: '#F6EDDC' }]
+};
+
+function ending(edition, tone, before) {
   const [to, name] = tone === 'light' ? ['hevy', 'Hevy Roast'] : ['light', 'Light Roast'];
-  const look = tone === 'light' ? { bg: '#1B1A17', fg: '#F6EDDC' } : { bg: '#C8321F', fg: '#fff' };
-  return screen({ ...look, cls: 'end', secs: 0 }, () => `
+  return screen({ ...pickLook(ENDING[tone], before), cls: 'end', secs: 0 }, () => `
     <h2 class="head stamp" style="--d:.1s">Next edition: Monday</h2>
     <button class="rise" style="--d:.7s" data-pick="${to}">Read it as ${name}</button>
     <button class="rise" style="--d:.85s" data-go="0">Replay</button>
     <p class="rise" style="--d:1.1s">${edition.sample ? 'Sample edition with made-up data. ' : ''}Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.</p>`);
 }
 
-// shortcut: news without a scene are skipped after the cover, add the 3 missing scenes once the prototype port is approved.
-const SCENES = { 'same-weight-5': sameWeight, 'same-weight-8': sameWeight };
-
 export function makeScreens(edition, tone, unit) {
   const [main, ...others] = edition.news;
   const isRecord = item => RECORDS.includes(item.id);
-  const news = [...others.filter(n => !isRecord(n)), ...others.filter(isRecord)].filter(n => SCENES[n.id]);
-  return [
+  const news = [...others.filter(n => !isRecord(n)), ...others.filter(isRecord)];
+  const screens = [
     ...(edition.opening.workouts ? [opening(edition, tone)] : []),
-    cover(edition, main, tone, unit),
-    ...news.map(item => SCENES[item.id](item, tone, unit)),
-    ...edition.exFiles.map(tone === 'light' ? interview : leakedChat),
-    ending(edition, tone)
+    cover(edition, main, tone, unit)
   ];
+  const before = () => screens.at(-1).bg;
+  for (const item of news) screens.push(sceneOf(item.id)(item, tone, unit, before()));
+  screens.push(...edition.exFiles.map(tone === 'light' ? interview : leakedChat));
+  screens.push(repReport(edition, tone, before()));
+  screens.push(ending(edition, tone, before()));
+  return screens;
 }

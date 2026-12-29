@@ -15,12 +15,12 @@ function words(n) {
   return ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + words(n % 100) : '');
 }
 
-const cap = text => text[0].toUpperCase() + text.slice(1);
+export const cap = text => text[0].toUpperCase() + text.slice(1);
 const Words = n => cap(words(n));
 const ordinalWord = n => words(n).replace(/[a-z]+$/, last => ORDINALS[last] ?? last.replace(/y$/, 'ie') + 'th');
 const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
-const noun = (n, word) => n === 1 ? word : word + 's';
-const count = (n, word) => `${n} ${noun(n, word)}`;
+export const noun = (n, word) => n === 1 ? word : word + 's';
+export const count = (n, word) => `${n} ${noun(n, word)}`;
 
 export function formatWeight(kg, unit) {
   return unit === 'lb' ? `${Number((kg / LB).toFixed(1))} lb` : `${Number(kg.toFixed(2))} kg`;
@@ -42,8 +42,10 @@ function clock(minute) {
   return `${hour % 12 || 12}:${String(minute % 60).padStart(2, '0')} ${hour < 12 ? 'AM' : 'PM'}`;
 }
 
+export const roundTonnes = tonnes => tonnes >= 10 ? Math.round(tonnes) : Number(tonnes.toFixed(1));
+
 function tonnesText(tonnes) {
-  const n = tonnes >= 10 ? Math.round(tonnes) : Number(tonnes.toFixed(1));
+  const n = roundTonnes(tonnes);
   return `${n} ${noun(n, 'tonne')}`;
 }
 
