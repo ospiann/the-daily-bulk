@@ -60,8 +60,8 @@ function cover(edition, item, tone, unit) {
       <h2 class="head" ${t(headline)}></h2>
       <div class="photo"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <path d="M0 0h34q8 50-10 110H0zM200 0h-34q-8 50 10 110h24z" fill="#C8321F"/><path d="M12 0q6 60-4 110M24 0q6 60-6 110M188 0q-6 60 4 110M176 0q-6 60 6 110" stroke="#8E1F12" stroke-width="3" fill="none"/>
-        <path class="beam" d="M92 0h16l34 92H58z" fill="#F6EDDC" opacity=".3"/><ellipse class="beam" cx="100" cy="92" rx="44" ry="9" fill="#F6EDDC" opacity=".85"/>
-        <use href="#${drawing(lifts[0]?.equipment ?? 'dumbbell')}" x="72" y="64" width="56" height="28" color="#F6EDDC" stroke="#1B1A17" stroke-width="2"/></svg>
+        <path class="beam" d="M92 0h16l34 92H58z" fill="#F6EDDC" opacity=".3"/><ellipse class="beam" cx="100" cy="92" rx="44" ry="9" fill="#F6EDDC" opacity=".4"/>
+        ${[['#1B1A17', 73.6, 65.6], ['#F6EDDC', 72, 64]].map(([color, x, y]) => `<use href="#${drawing(lifts[0]?.equipment ?? 'dumbbell')}" x="${x}" y="${y}" width="56" height="28" color="${color}"/>`).join('')}</svg>
         ${tone === 'hevy' ? '<svg class="circle" viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="mark" style="--d:2.9s;stroke-width:5" pathLength="1" d="M66 60c20-16 66-14 72 12s-40 32-66 24-22-34 14-40"/></svg>' : ''}</div>
       ${unnamed ? `<b class="name" ${t(unnamed)}></b>` : ''}
       ${tone === 'hevy' && item.id.startsWith('same-weight') ? `<b class="name">${loadOf(item, unit)} · ${count(item.weeks, 'week')}</b>` : ''}
