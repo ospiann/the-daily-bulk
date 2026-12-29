@@ -85,3 +85,17 @@ export function previewEdition({ news = [newsItem('quiet-week')], exFiles = [], 
     sample: true
   };
 }
+
+// One exercise for every drawing.
+export const EXAMPLES = Object.entries({
+  machine: 'Back Extension (Hyperextension); Face Pull; Leg Extension (Machine); Leg Press Horizontal (Machine); Lying Leg Curl (Machine); Pull Up; Stair Machine; Triceps Pushdown; Chest Press (Machine); Leg Press (Machine); Seated Row (Machine); Treadmill; Elliptical Trainer; Rear Delt Reverse Fly (Machine); Rowing Machine; Seated Calf Raise; Triceps Dip; Air Bike; Back Extension (Machine); Battle Ropes; Belt Squat (Machine); Bench Press (Smith Machine); Preacher Curl (Machine); Chest Dip (Assisted); Chest Supported T Bar Row; Decline Bench Press (Machine); Glute Kickback (Machine); Hack Squat (Machine); Hip Abduction (Machine); Hip Thrust (Machine); Iso-Lateral High Row (Machine); Lateral Raise (Machine); Pendulum Squat (Machine); Seated Dip Machine; Seated Leg Curl (Machine); Seated Shoulder Press (Machine); Shrug (Machine); Ski Erg; Standing Leg Curls; Wrist Roller; My Own Machine',
+  barbell: 'Bench Press (Barbell); Bent Over Row (Barbell); Bicep Curl (Barbell); Skullcrusher (Barbell); Squat (Barbell); Hip Thrust (Barbell); Incline Bench Press (Barbell); Decline Bench Press (Barbell); Preacher Curl (Barbell); Deadlift (Trap bar); Landmine 180',
+  dumbbell: 'Chest Supported Reverse Fly (Dumbbell); Dumbbell Row; Front Raise (Dumbbell); Hammer Curl (Dumbbell); Bench Press (Dumbbell)',
+  none: 'Crunch; Push Up; Running; Decline Crunch; Boxing; Climbing; Ring Dips; Swimming',
+  cable: 'Lat Pulldown (Cable); Seated Cable Row - Bar Grip; Cable Fly Crossovers; Bicep Curl (Cable); Behind the Back Curl (Cable); Cable Core Pallof Press; Front Raise (Cable); Hip Abduction (Cable); Lateral Raise (Cable)',
+  other: 'Ab Wheel; Ball Slams; Box Jump; Jump Rope; Sled Pull; Walking Lunge (Sandbag); Wall Sit',
+  resistance_band: 'Band Pullaparts',
+  suspension: 'Bicep Curl (Suspension)',
+  kettlebell: 'Gorilla Row (Kettlebell); Kettlebell Around the World',
+  plate: 'Lying Neck Curls (Weighted)'
+}).flatMap(([equipment, titles]) => titles.split('; ').map(title => ({ id: title, title, equipment })));

@@ -3,13 +3,19 @@ import { start } from '/app/player.js';
 import { makeScreens } from '/app/screens.js';
 import { UI as EN } from '/engine/texts.js';
 import { UI as ES } from '/engine/texts-es.js';
-import { exItem, newsItem, previewEdition } from '/preview/items.js';
+import { EXAMPLES, exItem, newsItem, previewEdition } from '/preview/items.js';
 
 const query = new URLSearchParams(location.hash.slice(1));
 const [mode, a, b, c] = (query.get('sel') || 'full').split(':');
 
+const example = EXAMPLES.find(e => e.title === query.get('exercise'));
+const withExample = item => {
+  if (example && item.exercise) item.exercise = example;
+  return item;
+};
+
 function news(id, variant = 1) {
-  const item = newsItem(id, variant, query.get('name') === 'long');
+  const item = withExample(newsItem(id, variant, query.get('name') === 'long'));
   if (id.startsWith('same-weight')) {
     if (query.get('weeks')) item.weeks = Number(query.get('weeks'));
     if (query.has('away')) {
@@ -46,7 +52,7 @@ function wanted(tone, lang) {
       const scened = query.get('view') !== 'cover' && make(parts).length > make(without).length;
       return scened ? added(parts, without) : added({ news: [item] }, without);
     }
-    if (mode === 'ex') return added({ exFiles: [exItem(a, Number(b), c)] }, {});
+    if (mode === 'ex') return added({ exFiles: [withExample(exItem(a, Number(b), c))] }, {});
     if (mode === 'report') return make({ correction: a === '1' }).filter(s => s.section === (lang === 'es' ? ES : EN).sections.report).at({ employee: 0, wanted: 1 }[a] ?? -1);
     return make({}).at(mode === 'opening' ? 0 : -1);
   };

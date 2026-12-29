@@ -1,6 +1,6 @@
 import { ORDER, RECORDS } from '/engine/news.js';
 import { variantsOf } from '/engine/texts.js';
-import { CHARACTERS, MOMENTS } from '/preview/items.js';
+import { CHARACTERS, EXAMPLES, MOMENTS } from '/preview/items.js';
 
 const form = document.querySelector('#options');
 const list = document.querySelector('#list');
@@ -40,6 +40,8 @@ for (const [title, rows] of Object.entries(groups)) {
   }
   list.append(section);
 }
+
+form.elements.exercise.append(...EXAMPLES.map(({ title }) => new Option(title)));
 
 const saved = new URLSearchParams(location.hash.slice(1));
 let sel = saved.get('sel') || 'full';

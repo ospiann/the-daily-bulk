@@ -1,4 +1,5 @@
 import { RECORDS } from '../engine/news.js';
+import { drawingOf } from './gear.js';
 import { arrivals } from './motion.js';
 import { musclePhoto } from './muscles.js';
 import * as EN from '../engine/texts.js';
@@ -12,7 +13,6 @@ const { cap, formatWeight, roundTonnes } = EN;
 let T = EN;
 
 const at = seconds => `--d:${seconds.toFixed(2)}s`;
-const drawing = equipment => equipment === 'other' ? 'plate' : equipment;
 const curly = text => text.replace(/"([^"]*)"/g, '“$1”');
 const sectionOf = id => T.UI.sections[RECORDS.includes(id) ? 'records' : 'news'];
 
@@ -63,7 +63,7 @@ function cover(edition, item, tone, unit) {
       <div class="photo"><svg viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
         <path d="M0 0h34q8 50-10 110H0zM200 0h-34q-8 50 10 110h24z" fill="#C8321F"/><path d="M12 0q6 60-4 110M24 0q6 60-6 110M188 0q-6 60 4 110M176 0q-6 60 6 110" stroke="#8E1F12" stroke-width="3" fill="none"/>
         <path class="beam" d="M92 0h16l34 92H58z" fill="#F6EDDC" opacity=".3"/><ellipse class="beam" cx="100" cy="92" rx="44" ry="9" fill="#F6EDDC" opacity=".4"/>
-        ${[['#1B1A17', 73.6, 65.6], ['#F6EDDC', 72, 64]].map(([color, x, y]) => `<use href="#${drawing(lifts[0]?.equipment ?? 'dumbbell')}" x="${x}" y="${y}" width="56" height="28" color="${color}"/>`).join('')}</svg>
+        ${[['#1B1A17', 65.6, 57.6], ['#F6EDDC', 64, 56]].map(([color, x, y]) => `<use href="#${lifts[0]?.drawing ?? 'dumbbell'}" x="${x}" y="${y}" width="72" height="36" color="${color}"/>`).join('')}</svg>
         ${tone === 'hevy' ? '<svg class="circle" viewBox="0 0 200 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path class="mark" style="--d:2.9s;stroke-width:5" pathLength="1" d="M66 60c20-16 66-14 72 12s-40 32-66 24-22-34 14-40"/></svg>' : ''}</div>
       ${unnamed ? `<b class="name" ${t(unnamed)}></b>` : ''}
       ${tone === 'hevy' && item.id.startsWith('same-weight') ? `<b class="name">${loadOf(item, unit)} · ${item.loads ? T.UI.weekNumber(item.weeks) : T.UI.weeks(item.weeks)}</b>` : ''}
@@ -123,7 +123,7 @@ function headlineScene(item, tone, unit, before) {
   const hit = lifts.length ? 1.6 : 1, joke = hit + 1.7;
   return screen({ ...newsLook(item, tone, before), cls: 'news story', secs: joke + stay({ headline, punch }) }, t => `
     <div class="shake" style="${at(hit)}">
-      ${lifts.length ? `<div class="object rise" style="--d:.15s">${lifts.map(l => `<svg aria-hidden="true"><use href="#${drawing(l.equipment)}"/></svg>`).join('')}</div>` : ''}
+      ${lifts.length ? `<div class="object rise" style="--d:.15s">${lifts.map(l => `<svg aria-hidden="true"><use href="#${l.drawing}"/></svg>`).join('')}</div>` : ''}
       ${unnamed ? `<b class="name rise" style="--d:.5s" ${t(unnamed)}></b>` : ''}
       ${tone === 'light'
         ? `<div class="print"><h2 class="head" style="${at(hit)}" ${t(headline)}></h2><div class="stamper" style="${at(hit - .35)}" aria-hidden="true"></div></div>`
@@ -275,7 +275,7 @@ function missingPoster(item, unit) {
 }
 
 const sameWeight = (item, tone, unit) => tone === 'light' ? podium(item, unit)
-  : corkboard(item, unit, item.exercise.title, drawing(item.exercise.equipment), week => loadIn(item, week, unit));
+  : corkboard(item, unit, item.exercise.title, item.exercise.drawing, week => loadIn(item, week, unit));
 const legsMissing = (item, tone, unit) => tone === 'light' ? missingPoster(item, unit) : corkboard(item, unit, T.UI.legDay, 'legs', () => T.UI.sets(0));
 
 const FILES = { 'same-weight-5': sameWeight, 'same-weight-8': sameWeight, 'legs-missing': legsMissing };
@@ -293,7 +293,7 @@ function interview(item) {
   return screen({ section: T.UI.sections.exes, secs: Math.max(9.5, when + QUIET), bg: '#E3CFA6', fg: '#1B1A17' }, t => `
     <div class="set"><svg viewBox="0 0 200 155" aria-hidden="true"><ellipse cx="92" cy="150" rx="62" ry="6" fill="#1B1A17" opacity=".18"/>
       <path d="M62 84h60v10H62zM68 94l-8 56h7l9-56zM116 94l8 56h-7l-9-56z" fill="#8E1F12"/><path d="M66 124h52v5H66z" fill="#8E1F12"/>
-      <use href="#${drawing(item.exercise.equipment)}" x="48" y="44" width="88" height="44" color="#1B1A17"/>
+      <use href="#${item.exercise.drawing}" x="48" y="44" width="88" height="44" color="#1B1A17"/>
       <g class="mic"><path d="M200 8L146 40" stroke="#1B1A17" stroke-width="5"/><rect x="126" y="33" width="26" height="14" rx="7" transform="rotate(-31 139 40)" fill="#C8321F"/></g></svg></div>
     <div class="third"><b ${t(intro)}></b>${T.UI.exclusive} ${item.kind === 'back' ? T.UI.backAfter(item.days) : T.UI.notTrained(item.days)}.</div>
     ${question ? `<p class="ask rise" style="--d:1.5s" ${t(question)}></p>` : ''}
@@ -306,7 +306,7 @@ function leakedChat(item) {
   const start = i => 1.2 + i * 2.8;
   return screen({ section: T.UI.sections.exes, secs: Math.max(9.5, start(messages.length - 1) + 1.5 + QUIET), bg: '#8E1F12', fg: '#fff' }, t => `
     <h2 class="head leak stamp" style="--d:.1s;--r:-1.5deg"><em ${t(leaked)}></em><br><span ${t(rest)}></span></h2>
-    <div class="phone rise" style="--d:.7s"><div class="who"><svg aria-hidden="true"><use href="#${drawing(item.exercise.equipment)}"/></svg><div><b ${t(item.exercise.title)}></b>${item.kind === 'back' ? T.UI.backAfter(item.days) : T.UI.lastTrained(item.days)}</div></div>
+    <div class="phone rise" style="--d:.7s"><div class="who"><svg aria-hidden="true"><use href="#${item.exercise.drawing}"/></svg><div><b ${t(item.exercise.title)}></b>${item.kind === 'back' ? T.UI.backAfter(item.days) : T.UI.lastTrained(item.days)}</div></div>
     <div class="chat">${messages.map(({ day, text }, i) => `<p class="day rise" style="${at(start(i))}">${T.UI.day(day)}</p>
       <div class="msg"><div class="typing" style="${at(start(i) + .2)}" aria-hidden="true"><i></i><i></i><i></i></div>
       <p class="bub rise" style="${at(start(i) + 1.3)}" ${t(text)}></p></div>`).join('')}</div></div>`);
@@ -324,7 +324,7 @@ const employeeStory = (employee, tone, before) => reportStory(T.employeeText(emp
     <div class="frame swing" style="--d:.2s">${musclePhoto(employee.muscle)}<b ${t(cap(T.muscleName(employee.muscle)))}></b></div>`);
 
 const wantedStory = (wanted, tone, before) => reportStory(T.wantedText(wanted, tone), tone, before, () => `
-    <div class="mugshot stamp" style="--d:.2s;--r:-2deg"><svg aria-hidden="true"><use href="#${drawing(wanted.equipment)}"/></svg><b>${T.UI.mostWanted}</b></div>`);
+    <div class="mugshot stamp" style="--d:.2s;--r:-2deg"><svg aria-hidden="true"><use href="#${wanted.drawing}"/></svg><b>${T.UI.mostWanted}</b></div>`);
 
 const REPORT = {
   light: [{ bg: '#C8321F', fg: '#fff' }, { bg: '#1B1A17', fg: '#F6EDDC' }],
@@ -338,7 +338,7 @@ function reportSummary({ workouts, sets, tonnes, employee, mostWanted, correctio
     <h2 class="head stamp" style="--d:.1s">${T.UI.sections.report}</h2>
     <div class="totals">${totals.map(([value, label], i) => `<div class="cut stamp" style="--r:${[-3, 2, -2][i]}deg;${at(.4 + i * .12)}"><b>${number(value, .6 + i * .12, 1.1)}</b>${label}</div>`).join('')}</div>
     ${employee ? `<div class="cut wide wanted stamp" style="--r:1.5deg;--d:1.9s">${musclePhoto(employee.muscle)}<div>${T.UI.employee}<b ${t(cap(T.muscleName(employee.muscle)))}></b>${T.UI.sets(employee.sets)}</div></div>` : ''}
-    ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:2.2s"><svg aria-hidden="true"><use href="#${drawing(mostWanted.equipment)}"/></svg><div>${T.UI.mostWanted}<b ${t(mostWanted.title)}></b></div></div>` : ''}
+    ${mostWanted ? `<div class="cut wide wanted stamp" style="--r:-1.5deg;--d:2.2s"><svg aria-hidden="true"><use href="#${mostWanted.drawing}"/></svg><div>${T.UI.mostWanted}<b ${t(mostWanted.title)}></b></div></div>` : ''}
     ${correction ? `<p class="fix stamp" style="--r:-1deg;--d:3.2s" ${t(T.CORRECTION)}></p>` : ''}`);
 }
 
@@ -361,7 +361,8 @@ function ending(edition, tone, before) {
 // Each story uses the unit of its exercise; `unit` is only for when its weights do not tell.
 export function makeScreens(edition, tone, unit, lang = 'en') {
   T = lang === 'es' ? ES : EN;
-  if (T === ES) edition = JSON.parse(JSON.stringify(edition), (_, v) => NAMES_ES[v?.id] ? { ...v, title: NAMES_ES[v.id] } : v);
+  // The drawing first: its rules read the name that comes from Hevy, not the translated one.
+  edition = JSON.parse(JSON.stringify(edition), (_, v) => v?.equipment ? { ...v, drawing: drawingOf(v), title: T === ES && NAMES_ES[v.id] || v.title } : v);
   const [main, ...others] = edition.news;
   const isRecord = item => RECORDS.includes(item.id);
   const news = [...others.filter(n => !isRecord(n)), ...others.filter(isRecord)];
