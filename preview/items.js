@@ -72,7 +72,7 @@ export function previewEdition({ news = [newsItem('quiet-week')], exFiles = [], 
     report: {
       workouts: 4, sets: 71, tonnes: 23.7,
       employee: { muscle: 'chest', sets: 18 },
-      mostWanted: lift('Squat', 'barbell'),
+      mostWanted: { ...lift('Squat', 'barbell'), days: 19 },
       correction
     },
     sample: true

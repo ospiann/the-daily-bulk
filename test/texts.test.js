@@ -88,7 +88,7 @@ const EXACT = {
     '7 sets completed in 102 minutes. Officials remain confused | The match went to extra time. Then to more extra time.',
     '7 sets. 102 minutes. The workout has entered its third act | I did the math twice. I was angry both times.'],
   'many-exercises': [
-    'Lifter reportedly has commitment issues with exercises | The full lineup no longer fits on the scoreboard.',
+    'Lifter reportedly has commitment issues | Tries 13 exercises in one workout, sticks to none.',
     'Thirteen exercises. Not one made it to a second date | I interviewed all thirteen. None knew about the others.'],
   'muscle-overload': [
     'Upper back receives 19-set love letter in single session | Other muscle groups declined to comment.',
@@ -107,13 +107,13 @@ const EXACT = {
     'Seven. Seven. Seven | I showed the tape to a mathematician. He left.'],
   'max-rpe': [
     'Nearly every set rated maximum effort | Analysts request a second number.',
-    'Almost everything was a 10 | Your scale has one number.'],
+    'You rated almost every set RPE 10 | Your scale has one number.'],
   'one-set': [
     'Every exercise limited to one set | Crowd demands an encore.',
-    'One set each | You shook hands with every machine and left.'],
+    'One set of every exercise | You shook hands with every machine and left.'],
   superset: [
     'Zercher Squat <&> and Pallof Press seen together again | Both deny the rumors.',
-    "They're always together | I have a source inside the cable station."],
+    "Always in the same superset | I have a source inside the cable station."],
   favorite: [
     'Zercher Squat <&> named employee of the month | Again',
     'Zercher Squat <&> wins again | I demanded an audit. Zercher Squat <&> runs the audit.'],

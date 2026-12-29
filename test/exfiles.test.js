@@ -111,6 +111,7 @@ test('leg exes stay quiet while legs are missing', () => {
 test('Most Wanted is the next one in line, never the one just shown', () => {
   const list = [...weekly('squat', -20, -10), ...weekly('row', -12, -5)];
   assert.equal(at(list).mostWanted.id, 'row');
+  assert.ok(at(list).mostWanted.days > 0);
   assert.equal(at(weekly('row', -12, -5)).mostWanted, null);
 });
 

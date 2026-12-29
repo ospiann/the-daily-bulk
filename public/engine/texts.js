@@ -93,7 +93,7 @@ const NEWS = {
       'I did the math twice. I was angry both times.']
   }],
   'many-exercises': [{
-    light: () => ['Lifter reportedly has commitment issues with exercises', 'The full lineup no longer fits on the scoreboard.'],
+    light: ({ count: n }) => ['Lifter reportedly has commitment issues', `Tries ${count(n, 'exercise')} in one workout, sticks to none.`],
     hevy: ({ count: n }) => [`${Words(n)} ${noun(n, 'exercise')}. Not one made it to a second date`,
       `I interviewed all ${words(n)}. None knew about the others.`]
   }],
@@ -131,15 +131,15 @@ const NEWS = {
   }],
   'max-rpe': [{
     light: () => ['Nearly every set rated maximum effort', 'Analysts request a second number.'],
-    hevy: () => ['Almost everything was a 10', 'Your scale has one number.']
+    hevy: () => ['You rated almost every set RPE 10', 'Your scale has one number.']
   }],
   'one-set': [{
     light: () => ['Every exercise limited to one set', 'Crowd demands an encore.'],
-    hevy: () => ['One set each', 'You shook hands with every machine and left.']
+    hevy: () => ['One set of every exercise', 'You shook hands with every machine and left.']
   }],
   superset: [{
     light: ({ exercises: [a, b] }) => [`${a.title} and ${b.title} seen together again`, 'Both deny the rumors.'],
-    hevy: () => ["They're always together", 'I have a source inside the cable station.']
+    hevy: () => ['Always in the same superset', 'I have a source inside the cable station.']
   }],
   favorite: [{
     light: ({ exercise }) => [`${exercise.title} named employee of the month`, 'Again'],
@@ -257,6 +257,16 @@ const NEWS = {
 function verb(muscle, base) {
   return PLURAL_MUSCLES.includes(muscle) ? base : base + 's';
 }
+
+// The two Rep Report stories; the summary after them has no jokes.
+export const employeeText = ({ muscle, sets }, tone) => tone === 'light'
+  ? { headline: `${cap(muscleName(muscle))} named employee of the week with ${count(sets, 'set')}`, punch: 'The prize is more sets.' }
+  : { headline: `${count(sets, 'set')} of ${muscleName(muscle)}. Employee of the week`,
+    punch: `I asked who voted. It was you. ${sets === 1 ? 'Once' : `All ${sets} times`}.` };
+
+export const wantedText = ({ title, days }, tone) => tone === 'light'
+  ? { headline: `Have you seen ${title}? Last trained ${count(days, 'day')} ago`, punch: "Approach slowly. It may ask where you've been." }
+  : { headline: `Wanted: ${title}. Missing for ${count(days, 'day')}`, punch: "It's at your gym. It's been there the whole time." };
 
 export const variantsOf = id => NEWS[id].length;
 

@@ -100,5 +100,6 @@ export function findExFiles(facts, past, { legsMissing, comebackPr }) {
   ].find(i => !(first && baseName(first.exercise.title) === baseName(i.exercise.title)));
 
   const items = [first, second].filter(Boolean);
-  return { items, mostWanted: exOfTheWeek(pool, [...past, items])?.exercise ?? null };
+  const next = exOfTheWeek(pool, [...past, items]);
+  return { items, mostWanted: next && { ...next.exercise, days: next.days } };
 }
