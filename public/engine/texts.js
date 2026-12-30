@@ -464,6 +464,7 @@ export const UI = {
   madeUp: 'Sample edition with made-up data.',
   credit: 'by ospiann',
   legal: 'Made by ospiann. Independent companion for Hevy. Not operated, sponsored or endorsed by Hevy.',
+  privacy: 'Privacy',
   pick: 'Pick your edition', light: 'Serious sports coverage of your week.', hevy: 'Same week. Angrier journalist.',
   open: 'Open', hold: 'Hold to open', pause: 'Pause', play: 'Play', nav: 'Sections',
   share: 'Share', shareAll: 'Share all', making: 'Making it…', makingAll: (a, b) => `Making ${a} of ${b}…`, shareNow: 'Tap to share',

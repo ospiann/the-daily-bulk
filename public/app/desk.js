@@ -58,7 +58,8 @@ export function home({ onSample }) {
       art,
       el('div', { className: 'actions' }, link(t.connect), button(t.sample, onSample)),
       el('p', { className: 'small', textContent: t.reads }),
-      el('p', { className: 'small legal', textContent: copy().legal }));
+      el('p', { className: 'small legal' }, `${copy().legal} `,
+        el('a', { href: getLang() === 'es' ? '/privacy#es' : '/privacy', textContent: copy().privacy })));
   };
   render();
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp } from '../app.js';
+import vercelApp, { createApp } from '../app.js';
 
 const ENV = {
   HEVY_CLIENT_ID: 'client-id',
@@ -349,7 +349,8 @@ test('browsers check every file again, and get it only if it changed', async () 
 test('static index at /, preview only outside production', async () => {
   const dev = setup({}).app;
   const production = setup({ NODE_ENV: 'production' }).app;
-  for (const app of [dev, production]) {
+  const vercel = setup({ VERCEL: '1' }).app;
+  for (const app of [dev, production, vercel]) {
     const res = await app.request('/');
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type'), /text\/html/);
@@ -357,5 +358,16 @@ test('static index at /, preview only outside production', async () => {
   for (const path of ['/preview', '/preview/stage']) {
     assert.equal((await dev.request(path)).status, 200);
     assert.equal((await production.request(path)).status, 404);
+    assert.equal((await vercel.request(path)).status, 404);
   }
+});
+
+test('the app that Vercel imports serves the privacy page in both languages', async () => {
+  const res = await vercelApp.request('/privacy');
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  const page = await res.text();
+  assert.match(page, /<article lang="en">/);
+  assert.match(page, /<article lang="es" id="es">/);
+  assert.equal(page.match(/href="mailto:ospiann\.dev@gmail\.com"/g).length, 2);
 });

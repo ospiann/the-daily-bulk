@@ -435,6 +435,7 @@ export const UI = {
   madeUp: 'Edición de muestra con datos inventados.',
   credit: 'by ospiann',
   legal: 'Hecho por ospiann. Complemento independiente para Hevy. Hevy no lo opera, patrocina ni respalda.',
+  privacy: 'Privacidad',
   pick: 'Elige tu edición', light: 'Cobertura deportiva seria de tu semana.', hevy: 'Misma semana. Menos paciencia.',
   open: 'Abrir', hold: 'Mantén presionado', pause: 'Pausar', play: 'Reproducir', nav: 'Secciones',
   share: 'Compartir', shareAll: 'Compartir todo', making: 'Creando…', makingAll: (a, b) => `Creando ${a} de ${b}…`, shareNow: 'Toca para compartir',

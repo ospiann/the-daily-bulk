@@ -9,6 +9,7 @@
 .body{font-size:max(13px,calc(4.6*var(--u)));line-height:1.4;max-width:34ch;text-wrap:pretty}
 .small{font-size:max(11px,calc(3.4*var(--u)));line-height:1.35;max-width:40ch;text-wrap:balance}
 .legal{width:100%;max-width:none;padding-top:calc(1.6*var(--u));border-top:1px solid}
+.legal a{color:inherit;font-weight:700}
 /* the picture takes only the room that is left */
 .art{flex:1 1 0!important;min-height:0;width:100%;max-height:calc(46*var(--u));display:grid;place-items:center;color:var(--ink);
   background:radial-gradient(var(--tan) 32%,#0000 34%) 0 0/7px 7px}

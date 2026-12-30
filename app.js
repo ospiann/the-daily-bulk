@@ -43,7 +43,7 @@ const READS = {
 
 export function createApp({ env = process.env, fetch = globalThis.fetch, now = Date.now } = {}) {
   const app = new Hono();
-  const production = env.NODE_ENV === 'production';
+  const production = env.NODE_ENV === 'production' || Boolean(env.VERCEL);
   const url = URL.canParse(env.APP_URL) ? new URL(env.APP_URL) : null;
   const secret = env.SESSION_SECRET?.length >= 32 ? env.SESSION_SECRET : null;
   const missing = [
@@ -80,7 +80,7 @@ export function createApp({ env = process.env, fetch = globalThis.fetch, now = D
     }
   }
 
-  // shortcut: one refresh per token only inside this process, move to a shared lock or store before running several instances
+  // One refresh per token inside this process. Vercel can run several: there, the lock in public/app/hevy.js keeps the tabs of a browser apart.
   const refreshes = new Map();
   function refreshOnce(refresh) {
     for (const [key, entry] of refreshes) if (entry.until <= now()) refreshes.delete(key);
@@ -213,3 +213,6 @@ export function createApp({ env = process.env, fetch = globalThis.fetch, now = D
 
   return app;
 }
+
+// Vercel runs this one; server.js serves it locally.
+export default createApp();
