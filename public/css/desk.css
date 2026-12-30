@@ -30,12 +30,13 @@
 .web{transform:translateY(calc((var(--p,0) - 1) * 100px + 8px));transition:transform .4s ease-out}
 .gear{transform-box:fill-box;transform-origin:center;animation:press-spin 1.2s linear infinite}
 .gear.back{animation-direction:reverse}
-.feed{transform:translateY(16px);animation:press-feed 1.2s linear infinite}
+/* the blank sheet is as big as the printed one; the mask ends behind the first roller, so it goes in whole */
+.feed{transform:translateY(-50px);animation:press-feed 1.8s linear infinite}
 .meter{width:100%;max-width:calc(70*var(--u));height:10px;border:2px solid;border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;background:var(--red);transform:scaleX(var(--p,0));transform-origin:left;transition:transform .4s ease-out}
 .tally{min-height:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
 @keyframes press-spin{from{rotate:-360deg}}
-@keyframes press-feed{from{transform:translateY(-30px);opacity:0}}
+@keyframes press-feed{from{transform:translateY(-114px)}to{transform:translateY(60px)}}
 
 /* ending */
 .end:has(a){gap:calc(3*var(--u))}

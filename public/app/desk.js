@@ -85,8 +85,10 @@ export function notice({ text, actions, onSample, onRetry, onDisconnect }) {
 }
 
 const PRESS = `<svg viewBox="0 0 200 210">
-  <defs><clipPath id="out"><rect x="0" y="98" width="200" height="112"/></clipPath></defs>
-  <g class="feed"><rect x="56" y="0" width="88" height="40" fill="#fff" stroke="currentColor" stroke-width="2"/></g>
+  <defs><clipPath id="out"><rect x="0" y="98" width="200" height="112"/></clipPath>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff"/></linearGradient>
+    <mask id="in" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="58"><rect width="200" height="58" fill="url(#fade)"/></mask></defs>
+  <g mask="url(#in)"><path class="feed" d="M46 0h108v112H46z" fill="#fff" stroke="currentColor" stroke-width="2"/></g>
   <path d="M14 30h18v98H14zM168 30h18v98h-18z" fill="currentColor"/>
   <g clip-path="url(#out)"><g class="web">
     <path d="M46 90h108v112H46z" fill="#fff" stroke="currentColor" stroke-width="2"/>
